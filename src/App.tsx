@@ -86,7 +86,7 @@ function App() {
       </section>
 
       <section className="card">
-        <h2>Todo 샘플 (JPA ↔ DB 확인용)</h2>
+        <h2>Todo 샘플 (MyBatis ↔ PostgreSQL 확인용)</h2>
         <form onSubmit={handleAdd} className="todo-form">
           <input
             value={title}
