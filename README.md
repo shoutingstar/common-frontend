@@ -8,17 +8,20 @@ React 19 + TypeScript + Vite 프론트엔드.
 common-frontend
 ├─ src
 │  ├─ cmn                공통 영역 (CLAUDE.md 2항)
-│  │  ├─ components      공통 컴포넌트 (HealthCard)
-│  │  ├─ services        apiClient(fetch 래퍼), healthService
-│  │  ├─ types           공통 타입
-│  │  └─ styles          index.css(전역), app.css(레이아웃·카드·버튼)
-│  ├─ App.tsx            화면 조립
+│  │  ├─ components      ui/(shadcn), LoginPage, HomePage, ProtectedRoute, HealthCard
+│  │  ├─ hooks           useAuth (AuthProvider / 세션 상태)
+│  │  ├─ services        apiClient(fetch 래퍼), authService, healthService
+│  │  ├─ types           auth, health
+│  │  ├─ utils           cn (Tailwind 클래스 병합)
+│  │  └─ styles          index.css (Tailwind v4 + shadcn 테마 변수)
+│  ├─ App.tsx            라우터 + AuthProvider
 │  └─ main.tsx
-├─ vite.config.ts        /api → http://localhost:8080 dev proxy
+├─ components.json       shadcn/ui 설정
+├─ vite.config.ts        @ 별칭, tailwind 플러그인, /api dev proxy
 └─ .env.example
 ```
 
-업무 화면은 `src/<업무명>/` 디렉터리를 만들어 추가한다 (`components` / `services` / `types` / `styles`).
+업무 화면은 `src/<업무명>/` 디렉터리를 만들어 추가한다 (`components` / `services` / `types`).
 
 ## 요구 사항
 
@@ -56,6 +59,19 @@ npm run lint
 
 ## 화면
 
-- **백엔드 연결 상태** — `/api/health` 를 호출해 상태·앱 이름·시각을 보여 준다.
+| 경로 | 화면 | 인증 |
+| --- | --- | --- |
+| `/login` | 로그인 | 불필요 (로그인 상태면 `/` 로 보냄) |
+| `/` | 홈 (백엔드 연결 상태 + 로그아웃) | 필요 |
 
-업무 화면은 아직 없다. 추가할 때는 `src/<업무명>/` 디렉터리를 만들고 `App.tsx` 에서 조립한다.
+- UI 는 Tailwind CSS v4 + shadcn/ui 로 만든다. 컴포넌트는 `src/cmn/components/ui` 에 있다.
+- 새 shadcn 컴포넌트 추가: `npx shadcn@latest add <name>`
+
+## 로그인
+
+- 토큰은 서버가 **httpOnly 쿠키**로 내려주므로 프론트에서 토큰을 저장하거나 헤더에 싣지 않는다.
+  `fetch` 는 같은 출처(dev 는 프록시)라 쿠키가 자동으로 실린다.
+- 세션 상태는 `cmn/hooks/useAuth` 의 `AuthProvider` 가 들고 있다.
+  새로고침하면 `/api/auth/me` 로 복구하고, 401 이면 `/api/auth/refresh` 를 한 번 시도한다.
+- 로그인 안 한 상태로 보호 화면에 들어가면 `ProtectedRoute` 가 `/login` 으로 돌려보낸다.
+- 계정이 없으면 백엔드의 `POST /api/auth/signup` 으로 먼저 만든다.

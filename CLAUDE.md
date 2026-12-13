@@ -1,4 +1,7 @@
-# 개발 지침 (common-frontend)
+
+| UI | Tailwind CSS v4 + shadcn/ui (new-york, zinc) |
+| 라우팅 | react-router 8 |
+| 인증 | httpOnly 쿠키 기반 JWT. 토큰을 JS 에서 다루지 않는다 |# 개발 지침 (common-frontend)
 
 React + TypeScript 프론트엔드 저장소의 개발 지침이다.
 모든 개발 작업은 아래 지침을 반드시 준수한다.
@@ -45,16 +48,27 @@ frontend/
 
 | 경로 | 내용 |
 | --- | --- |
-| `cmn/services/apiClient.ts` | fetch 래퍼 (`api.get/post/put/delete`), `ApiError` |
-| `cmn/services/healthService.ts` | `GET /api/health` 호출 |
-| `cmn/types/health.ts` | `Health` 타입 |
+| `cmn/components/ui/` | shadcn/ui 컴포넌트 (button, input, label, card, alert) |
+| `cmn/components/LoginPage.tsx` | 로그인 화면 |
+| `cmn/components/HomePage.tsx` | 로그인 후 첫 화면 |
+| `cmn/components/ProtectedRoute.tsx` | 미인증 접근 차단 |
 | `cmn/components/HealthCard.tsx` | 백엔드 연결 상태 카드 |
-| `cmn/styles/index.css` | 전역 기본 스타일 (`main.tsx` 에서 import) |
-| `cmn/styles/app.css` | 레이아웃·카드·버튼 공통 스타일 (`App.tsx` 에서 import) |
+| `cmn/hooks/useAuth.tsx` | `AuthProvider` / `useAuth` (세션 상태) |
+| `cmn/services/apiClient.ts` | fetch 래퍼 (`api.get/post/put/delete`), `ApiError` |
+| `cmn/services/authService.ts` | 로그인·로그아웃·회원가입·토큰 재발급 |
+| `cmn/services/healthService.ts` | `GET /api/health` 호출 |
+| `cmn/types/auth.ts` | `AuthUser`, `LoginRequest`, `SignupRequest` |
+| `cmn/types/health.ts` | `Health` 타입 |
+| `cmn/utils/cn.ts` | Tailwind 클래스 병합 (shadcn 필수) |
+| `cmn/styles/index.css` | Tailwind v4 + shadcn 테마 변수 |
 
-`cmn/hooks`, `cmn/utils`, `cmn/constants` 는 아직 없다. 필요해질 때 만든다.
-업무 디렉터리는 `src/<업무명>/` 로 만들고 `components` / `services` / `types` / `styles` 구성을 따른다.
-현재 업무 디렉터리는 없다. `cmn` 만 있는 상태에서 시작한다.
+### UI 작성 규칙
+
+- 스타일은 Tailwind CSS v4 유틸리티로 작성한다. 별도 CSS 파일을 새로 만들지 않는다.
+- 버튼·입력·카드 등은 `cmn/components/ui` 의 shadcn 컴포넌트를 먼저 쓴다.
+- 새 shadcn 컴포넌트가 필요하면 `npx shadcn@latest add <name>` 으로 받는다.
+  받은 뒤 `import { cn } from "@/cmn/utils/cn"` 으로 경로가 맞는지 확인한다.
+- 경로 별칭은 `@/` → `src/` 이다 (`tsconfig.json`, `vite.config.ts`).
 
 ### 세부 규칙
 

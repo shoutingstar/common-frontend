@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
-import { fetchHealth } from '../services/healthService'
-import type { Health } from '../types/health'
+import { Button } from '@/cmn/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/cmn/components/ui/card'
+import { fetchHealth } from '@/cmn/services/healthService'
+import type { Health } from '@/cmn/types/health'
 
 /** 백엔드 연결 상태를 보여주는 공통 컴포넌트. */
 function HealthCard() {
@@ -26,20 +28,26 @@ function HealthCard() {
   }, [])
 
   return (
-    <section className="card">
-      <h2>백엔드 연결 상태</h2>
-      {loading && <p>확인 중…</p>}
-      {!loading && health && (
-        <p className="ok">
-          {health.status} · {health.app} · {new Date(health.time).toLocaleString()}
-        </p>
-      )}
-      {!loading && !health && <p className="fail">백엔드에 연결하지 못했습니다.</p>}
-      {error && <p className="fail">{error}</p>}
-      <button type="button" onClick={() => void load()}>
-        다시 확인
-      </button>
-    </section>
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-base">백엔드 연결 상태</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        {loading && <p className="text-sm text-muted-foreground">확인 중…</p>}
+        {!loading && health && (
+          <p className="text-sm font-medium text-emerald-600">
+            {health.status} · {health.app} · {new Date(health.time).toLocaleString()}
+          </p>
+        )}
+        {!loading && !health && (
+          <p className="text-sm font-medium text-destructive">백엔드에 연결하지 못했습니다.</p>
+        )}
+        {error && <p className="text-sm text-destructive">{error}</p>}
+        <Button variant="outline" size="sm" onClick={() => void load()}>
+          다시 확인
+        </Button>
+      </CardContent>
+    </Card>
   )
 }
 
