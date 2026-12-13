@@ -7,14 +7,18 @@ React 19 + TypeScript + Vite 프론트엔드.
 ```
 common-frontend
 ├─ src
-│  ├─ api
-│  │  ├─ client.ts     fetch 래퍼 (에러 메시지 파싱 포함)
-│  │  └─ todos.ts      API 호출 + 타입 정의
-│  ├─ App.tsx          백엔드 연결 상태 + Todo 샘플 화면
+│  ├─ cmn                공통 영역 (CLAUDE.md 2항)
+│  │  ├─ components      공통 컴포넌트 (HealthCard)
+│  │  ├─ services        apiClient(fetch 래퍼), healthService
+│  │  ├─ types           공통 타입
+│  │  └─ styles          index.css(전역), app.css(레이아웃·카드·버튼)
+│  ├─ App.tsx            화면 조립
 │  └─ main.tsx
-├─ vite.config.ts      /api → http://localhost:8080 dev proxy
+├─ vite.config.ts        /api → http://localhost:8080 dev proxy
 └─ .env.example
 ```
+
+업무 화면은 `src/<업무명>/` 디렉터리를 만들어 추가한다 (`components` / `services` / `types` / `styles`).
 
 ## 요구 사항
 
@@ -47,11 +51,11 @@ npm run lint
   (`vite.config.ts`). 개발 중에는 동일 출처가 되므로 CORS 설정이 필요 없다.
 - 다른 호스트의 백엔드를 쓰려면 `.env.example` 을 복사해 `.env.local` 을 만들고
   `VITE_API_BASE_URL` 을 지정한다. 비워 두면 프록시를 탄다.
-- API 호출은 `src/api/client.ts` 의 `api.get/post/put/delete` 를 통해서 한다.
+- API 호출은 `src/cmn/services/apiClient.ts` 의 `api.get/post/put/delete` 를 통해서 한다.
   백엔드가 에러 본문에 담아 주는 `message` 를 꺼내 `ApiError` 로 던진다.
 
 ## 화면
 
 - **백엔드 연결 상태** — `/api/health` 를 호출해 상태·앱 이름·시각을 보여 준다.
-- **Todo 샘플** — 백엔드의 `/api/todos` CRUD 를 그대로 사용한다.
-  실제 도메인 작업을 시작할 때 `src/api/todos.ts` 와 `App.tsx` 를 교체하면 된다.
+
+업무 화면은 아직 없다. 추가할 때는 `src/<업무명>/` 디렉터리를 만들고 `App.tsx` 에서 조립한다.
