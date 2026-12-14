@@ -8,14 +8,21 @@ React 19 + TypeScript + Vite 프론트엔드.
 common-frontend
 ├─ src
 │  ├─ cmn                공통 영역 (CLAUDE.md 2항)
-│  │  ├─ components      ui/(shadcn), LoginPage, HomePage, ProtectedRoute, HealthCard
+│  │  ├─ components      ui/(shadcn), icons, AppLayout, LoginPage, HomePage,
+│  │  │                  ProtectedRoute, AdminRoute, HealthCard
 │  │  ├─ hooks           useAuth (AuthProvider / 세션 상태)
-│  │  ├─ services        apiClient(fetch 래퍼), authService, healthService
-│  │  ├─ types           auth, health
+│  │  ├─ services        apiClient(fetch 래퍼), authService, menuService, healthService
+│  │  ├─ types           auth, menu, health
 │  │  ├─ utils           cn (Tailwind 클래스 병합)
 │  │  └─ styles          index.css (Tailwind v4 + shadcn 테마 변수)
+│  ├─ system             시스템 관리 업무
+│  │  ├─ components      MenuManagePage + 탭 4개
+│  │  ├─ services        systemService
+│  │  └─ utils           menuTree
 │  ├─ App.tsx            라우터 + AuthProvider
 │  └─ main.tsx
+├─ scripts
+│  └─ fix-ui-imports.mjs shadcn add 뒤 import 경로 교정 (npm run ui:fix)
 ├─ components.json       shadcn/ui 설정
 ├─ vite.config.ts        @ 별칭, tailwind 플러그인, /api dev proxy
 └─ .env.example
@@ -59,13 +66,26 @@ npm run lint
 
 ## 화면
 
-| 경로 | 화면 | 인증 |
+| 경로 | 화면 | 권한 |
 | --- | --- | --- |
-| `/login` | 로그인 | 불필요 (로그인 상태면 `/` 로 보냄) |
-| `/` | 홈 (백엔드 연결 상태 + 로그아웃) | 필요 |
+| `/login` | 로그인 | 없음 (로그인 상태면 `/` 로 보냄) |
+| `/` | 홈 (백엔드 연결 상태) | 로그인 |
+| `/system/menu` | 메뉴관리 | 관리자 |
 
+- 로그인하면 좌측 사이드바에 내 권한으로 볼 수 있는 메뉴가 뜬다.
+  메뉴 목록은 서버(`GET /api/menus/my`)가 권한에 맞춰 걸러서 준다.
 - UI 는 Tailwind CSS v4 + shadcn/ui 로 만든다. 컴포넌트는 `src/cmn/components/ui` 에 있다.
-- 새 shadcn 컴포넌트 추가: `npx shadcn@latest add <name>`
+- 새 shadcn 컴포넌트: `npm run ui:add -- <name>` 한 뒤 **반드시** `npm run ui:fix` 를 돌린다.
+
+## 새 화면 추가하기
+
+1. `src/<업무명>/components/` 에 화면을 만든다.
+2. `App.tsx` 라우터에 경로를 등록한다.
+3. 메뉴관리 화면 `프로그램` 탭에서 **2번과 같은 경로**로 프로그램을 등록한다.
+4. `메뉴` 탭에서 메뉴를 만들고 그 프로그램을 연결한다.
+5. `권한별 메뉴` 탭에서 어떤 권한이 이 메뉴를 볼지 체크한다.
+
+라우터 경로와 프로그램 URL 이 다르면 메뉴를 눌러도 이동하지 않는다.
 
 ## 로그인
 
@@ -74,4 +94,5 @@ npm run lint
 - 세션 상태는 `cmn/hooks/useAuth` 의 `AuthProvider` 가 들고 있다.
   새로고침하면 `/api/auth/me` 로 복구하고, 401 이면 `/api/auth/refresh` 를 한 번 시도한다.
 - 로그인 안 한 상태로 보호 화면에 들어가면 `ProtectedRoute` 가 `/login` 으로 돌려보낸다.
-- 계정이 없으면 백엔드의 `POST /api/auth/signup` 으로 먼저 만든다.
+- 관리자 전용 화면은 `AdminRoute` 가 막는다. 실제 차단은 서버가 하고 이건 화면 정리용이다.
+- 계정이 없으면 백엔드의 `POST /api/auth/signup` 으로 먼저 만든다. 기본 권한은 `USER` 다.

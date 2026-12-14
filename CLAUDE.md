@@ -1,7 +1,4 @@
-
-| UI | Tailwind CSS v4 + shadcn/ui (new-york, zinc) |
-| 라우팅 | react-router 8 |
-| 인증 | httpOnly 쿠키 기반 JWT. 토큰을 JS 에서 다루지 않는다 |# 개발 지침 (common-frontend)
+# 개발 지침 (common-frontend)
 
 React + TypeScript 프론트엔드 저장소의 개발 지침이다.
 모든 개발 작업은 아래 지침을 반드시 준수한다.
@@ -13,6 +10,11 @@ React + TypeScript 프론트엔드 저장소의 개발 지침이다.
 | 프레임워크 | React 19 |
 | 언어 | TypeScript (`erasableSyntaxOnly` 활성 — 생성자 파라미터 프로퍼티 사용 불가) |
 | 빌드 | Vite 8 |
+| UI | Tailwind CSS v4 + shadcn/ui (new-york, zinc) |
+| 아이콘 | `cmn/components/icons.tsx` (직접 작성. lucide-react 미도입) |
+| 라우팅 | react-router 8 |
+| 인증 | httpOnly 쿠키 기반 JWT. 토큰을 JS 에서 다루지 않는다 |
+| 권한 | 사용자당 권한 1개. 메뉴 노출은 서버가 권한으로 걸러서 내려준다 |
 | 개발 서버 | `npm run dev` (포트 5173) |
 | API 연동 | Vite dev proxy `/api` → `http://localhost:8080` |
 | 백엔드 | https://github.com/shoutingstar/common-backend (eGovFrame 5.0.0) |
@@ -48,26 +50,64 @@ frontend/
 
 | 경로 | 내용 |
 | --- | --- |
-| `cmn/components/ui/` | shadcn/ui 컴포넌트 (button, input, label, card, alert) |
+| `cmn/components/ui/` | shadcn/ui 컴포넌트 (button, input, label, card, alert, tabs, table, select, checkbox, textarea) |
+| `cmn/components/icons.tsx` | shadcn 이 쓰는 아이콘. lucide-react 대신 직접 그렸다 |
+| `cmn/components/AppLayout.tsx` | 로그인 후 공통 틀. 좌측 사이드바에 내 메뉴를 그린다 |
 | `cmn/components/LoginPage.tsx` | 로그인 화면 |
 | `cmn/components/HomePage.tsx` | 로그인 후 첫 화면 |
 | `cmn/components/ProtectedRoute.tsx` | 미인증 접근 차단 |
+| `cmn/components/AdminRoute.tsx` | 관리자 아닌 사용자의 관리 화면 접근 차단 |
 | `cmn/components/HealthCard.tsx` | 백엔드 연결 상태 카드 |
-| `cmn/hooks/useAuth.tsx` | `AuthProvider` / `useAuth` (세션 상태) |
+| `cmn/hooks/useAuth.tsx` | `AuthProvider` / `useAuth` (세션 상태, 권한 코드 포함) |
 | `cmn/services/apiClient.ts` | fetch 래퍼 (`api.get/post/put/delete`), `ApiError` |
 | `cmn/services/authService.ts` | 로그인·로그아웃·회원가입·토큰 재발급 |
+| `cmn/services/menuService.ts` | 내 메뉴 조회 (사이드바용) |
 | `cmn/services/healthService.ts` | `GET /api/health` 호출 |
 | `cmn/types/auth.ts` | `AuthUser`, `LoginRequest`, `SignupRequest` |
+| `cmn/types/menu.ts` | `MenuNode`, `Program`, `Authority` 등 |
 | `cmn/types/health.ts` | `Health` 타입 |
 | `cmn/utils/cn.ts` | Tailwind 클래스 병합 (shadcn 필수) |
 | `cmn/styles/index.css` | Tailwind v4 + shadcn 테마 변수 |
+
+### 업무 패키지
+
+업무 화면은 `src/<업무명>/` 아래에 `components` / `services` / `types` 로 나눠 만든다.
+
+| 경로 | 내용 |
+| --- | --- |
+| `system/components/MenuManagePage.tsx` | 메뉴관리 화면 (탭 4개) |
+| `system/components/MenuTab.tsx` | 메뉴 등록·수정·삭제 |
+| `system/components/ProgramTab.tsx` | 프로그램(화면 URL) 관리 |
+| `system/components/AuthorityTab.tsx` | 권한별 메뉴 매핑 |
+| `system/components/UserAuthorityTab.tsx` | 사용자 권한 부여 |
+| `system/services/systemService.ts` | 시스템 관리 API 호출 |
+| `system/utils/menuTree.ts` | 메뉴 트리를 평면 목록으로 펴는 헬퍼 |
+
+### 메뉴 연동 규칙
+
+- 새 화면을 만들면 `App.tsx` 라우터에 경로를 등록하고,
+  메뉴관리 화면의 `프로그램` 탭에서 **같은 경로**로 프로그램을 등록한다.
+  두 경로가 다르면 메뉴를 눌러도 이동하지 않는다.
+- 사이드바는 서버가 권한에 맞춰 걸러 준 메뉴를 그대로 그린다. 화면에서 다시 거르지 않는다.
+- 관리자 전용 화면은 `AdminRoute` 로 감싼다.
+  실제 차단은 서버가 하고, 이건 권한 없는 사용자에게 빈 화면을 보여 주지 않으려는 정리용이다.
 
 ### UI 작성 규칙
 
 - 스타일은 Tailwind CSS v4 유틸리티로 작성한다. 별도 CSS 파일을 새로 만들지 않는다.
 - 버튼·입력·카드 등은 `cmn/components/ui` 의 shadcn 컴포넌트를 먼저 쓴다.
-- 새 shadcn 컴포넌트가 필요하면 `npx shadcn@latest add <name>` 으로 받는다.
-  받은 뒤 `import { cn } from "@/cmn/utils/cn"` 으로 경로가 맞는지 확인한다.
+- 새 shadcn 컴포넌트는 이렇게 받는다.
+
+  ```powershell
+  npm run ui:add -- dialog
+  npm run ui:fix
+  ```
+
+  `ui:fix` 가 꼭 필요하다. TypeScript 7 에서 `baseUrl` 이 없어져 shadcn 이 별칭을 못 읽는 탓에
+  `import { cn } from "cn"` 처럼 잘못된 경로를 쓰고, 아이콘도 lucide-react 를 끌어온다.
+  이 스크립트가 둘 다 이 저장소 규칙으로 바꿔 준다.
+- 아이콘이 더 필요하면 `cmn/components/icons.tsx` 에 추가한다.
+  수가 많아지면 그때 lucide-react 도입을 논의한다.
 - 경로 별칭은 `@/` → `src/` 이다 (`tsconfig.json`, `vite.config.ts`).
 
 ### 세부 규칙

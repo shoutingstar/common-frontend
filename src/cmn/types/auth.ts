@@ -4,6 +4,8 @@ export interface AuthUser {
   loginId: string
   userNm: string
   email: string | null
+  /** 권한 코드 (ADMIN / USER). 권한이 없으면 null */
+  authCd: string | null
   lastLoginDt: string | null
 }
 
