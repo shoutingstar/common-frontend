@@ -100,6 +100,25 @@ function LoginPage() {
             >
               회원가입
             </Button>
+
+            {/* 아이디·비밀번호 찾기. 버튼이 아니라 작은 링크로 둔다. */}
+            <div className="flex justify-center gap-3 pt-1 text-sm text-muted-foreground">
+              <button
+                type="button"
+                className="hover:text-foreground hover:underline"
+                onClick={() => void navigate('/find-id')}
+              >
+                아이디 찾기
+              </button>
+              <span aria-hidden="true">|</span>
+              <button
+                type="button"
+                className="hover:text-foreground hover:underline"
+                onClick={() => void navigate('/reset-password')}
+              >
+                비밀번호 찾기
+              </button>
+            </div>
           </form>
         </CardContent>
       </Card>

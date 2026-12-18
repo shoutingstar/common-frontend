@@ -59,7 +59,7 @@ frontend/
 
 | 기능 폴더 | 담당 |
 | --- | --- |
-| `cmn/login/` | 로그인·회원가입 화면, 세션 상태, 접근 차단 |
+| `cmn/login/` | 로그인·회원가입·아이디 찾기·비밀번호 재설정 화면, 세션 상태, 접근 차단 |
 | `cmn/layout/` | 로그인 후 공통 틀 (사이드바 + 헤더) |
 | `cmn/menu/` | 내 메뉴 조회와 메뉴 관련 타입 |
 | `cmn/health/` | 백엔드 연결 상태 |
@@ -69,11 +69,14 @@ frontend/
 | --- | --- |
 | `cmn/login/components/LoginPage.tsx` | 로그인 화면 |
 | `cmn/login/components/SignupPage.tsx` | 회원가입 화면 (1단계 동의 → 2단계 입력) |
+| `cmn/login/components/FindIdPage.tsx` | 아이디 찾기 화면 |
+| `cmn/login/components/ResetPasswordPage.tsx` | 비밀번호 재설정 화면 |
+| `cmn/login/components/EmailVerifyField.tsx` | 이메일 + 인증코드 입력 묶음 (세 화면 공용) |
 | `cmn/login/components/PostcodeDialog.tsx` | 주소 검색 모달 |
 | `cmn/login/components/ProtectedRoute.tsx` | 미인증 접근 차단 |
 | `cmn/login/components/AdminRoute.tsx` | 관리자 아닌 사용자의 관리 화면 접근 차단 |
 | `cmn/login/hooks/useAuth.tsx` | `AuthProvider` / `useAuth` (세션 상태, 권한 코드 포함) |
-| `cmn/login/services/authService.ts` | 로그인·로그아웃·회원가입·토큰 재발급 |
+| `cmn/login/services/authService.ts` | 로그인·로그아웃·회원가입·아이디 찾기·비밀번호 재설정·토큰 재발급 |
 | `cmn/login/types/auth.ts` | `AuthUser`, `LoginRequest`, `SignupRequest`, `IdCheckResponse` |
 | `cmn/login/utils/password.ts` | 비밀번호 규칙 (서버 PasswordPolicy 와 같은 기준) |
 | `cmn/login/utils/postcode.ts` | 카카오 우편번호 스크립트 로딩·embed 헬퍼 |
@@ -130,7 +133,7 @@ shadcn 이 끌어오는 공통 Hook 이 생기면 그때 횡단 요소로 그 �
 - 관리자 전용 화면은 `AdminRoute` 로 감싼다.
   실제 차단은 서버가 하고, 이건 권한 없는 사용자에게 빈 화면을 보여 주지 않으려는 정리용이다.
 
-### 회원가입 화면 규칙
+### 회원가입·계정찾기 화면 규칙
 
 - 회원가입은 두 단계다. 1단계에서 필수정보 수집·이용 동의를 받고, 동의해야 2단계 입력 화면이 열린다.
 - 아이디 중복확인과 이메일 인증은 **끝내야 신청이 된다.** 아이디나 이메일을 고치면 그 결과는 무효가 된다.
@@ -149,6 +152,13 @@ shadcn 이 끌어오는 공통 Hook 이 생기면 그때 횡단 요소로 그 �
 - 주소 검색 모달은 닫기(X)와 배경 클릭으로 닫힌다. **ESC 는 듣지 않는다.**
   검색 UI 가 교차 출처 iframe 이라 그 안에 포커스가 있으면 키 이벤트가 밖으로 나오지 않는다.
   고칠 수 있는 문제가 아니니 버그로 보지 않는다.
+- **이메일 인증 입력은 `EmailVerifyField` 하나만 쓴다.** 회원가입·아이디 찾기·비밀번호 재설정이
+  같은 절차라서 한 곳에 모았다. 절차를 바꿀 일이 생기면 이 컴포넌트만 고친다.
+- 인증 목적(`SIGNUP` / `FIND_ID` / `RESET_PW`)을 `purpose` 로 넘긴다.
+  목적이 다르면 서버가 코드를 받아 주지 않는다.
+- 아이디 찾기·비밀번호 재설정은 **인증에 쓴 코드를 들고 있다가** 요청에 같이 보낸다.
+  서버가 그 코드를 다시 확인한다. 화면의 "인증했다" 플래그만으로는 통과하지 않는다.
+- 비밀번호 재설정은 인증을 마쳐야 입력란이 열린다. 이메일을 고치면 입력하던 비밀번호도 지운다.
 - 인증코드·비밀번호를 화면 상태나 로그에 남기지 않는다.
 
 ### UI 작성 규칙

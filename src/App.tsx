@@ -2,7 +2,9 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import AdminRoute from '@/cmn/login/components/AdminRoute'
 import AppLayout from '@/cmn/layout/components/AppLayout'
 import HomePage from '@/cmn/home/components/HomePage'
+import FindIdPage from '@/cmn/login/components/FindIdPage'
 import LoginPage from '@/cmn/login/components/LoginPage'
+import ResetPasswordPage from '@/cmn/login/components/ResetPasswordPage'
 import ProtectedRoute from '@/cmn/login/components/ProtectedRoute'
 import SignupPage from '@/cmn/login/components/SignupPage'
 import { AuthProvider } from '@/cmn/login/hooks/useAuth'
@@ -15,6 +17,8 @@ function App() {
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/signup" element={<SignupPage />} />
+          <Route path="/find-id" element={<FindIdPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route element={<ProtectedRoute />}>
             <Route element={<AppLayout />}>
               <Route path="/" element={<HomePage />} />

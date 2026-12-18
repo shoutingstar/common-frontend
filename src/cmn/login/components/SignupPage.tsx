@@ -10,6 +10,7 @@ import { Label } from '@/cmn/components/ui/label'
 import { ApiError } from '@/cmn/services/apiClient'
 import * as authService from '@/cmn/login/services/authService'
 import { PASSWORD_DESCRIPTION, validatePassword } from '@/cmn/login/utils/password'
+import EmailVerifyField from '@/cmn/login/components/EmailVerifyField'
 import PostcodeDialog from '@/cmn/login/components/PostcodeDialog'
 import type { PostcodeResult } from '@/cmn/login/utils/postcode'
 
@@ -32,10 +33,7 @@ function SignupPage() {
   const [passwordConfirm, setPasswordConfirm] = useState('')
 
   const [email, setEmail] = useState('')
-  const [emailSent, setEmailSent] = useState(false)
-  const [emailCode, setEmailCode] = useState('')
-  const [emailCheck, setEmailCheck] = useState<CheckState>('none')
-  const [emailMsg, setEmailMsg] = useState('')
+  const [emailVerified, setEmailVerified] = useState(false)
 
   const [mobileNo, setMobileNo] = useState('')
   const [telNo, setTelNo] = useState('')
@@ -58,15 +56,6 @@ function SignupPage() {
     setIdCheckMsg('')
   }
 
-  /** 이메일을 고치면 이전 인증도 무효가 된다. */
-  const changeEmail = (value: string) => {
-    setEmail(value)
-    setEmailSent(false)
-    setEmailCode('')
-    setEmailCheck('none')
-    setEmailMsg('')
-  }
-
   const handleIdCheck = async () => {
     if (loginId.trim().length < 4) {
       setIdCheck('fail')
@@ -83,29 +72,6 @@ function SignupPage() {
     }
   }
 
-  const handleSendCode = async () => {
-    try {
-      await authService.sendEmailCode(email.trim())
-      setEmailSent(true)
-      setEmailCheck('none')
-      setEmailMsg('인증코드를 보냈습니다. 10분 안에 입력하세요.')
-    } catch (e) {
-      setEmailCheck('fail')
-      setEmailMsg(e instanceof ApiError ? e.message : '인증코드 발송에 실패했습니다.')
-    }
-  }
-
-  const handleVerifyCode = async () => {
-    try {
-      await authService.verifyEmailCode(email.trim(), emailCode.trim())
-      setEmailCheck('ok')
-      setEmailMsg('이메일 인증이 끝났습니다.')
-    } catch (e) {
-      setEmailCheck('fail')
-      setEmailMsg(e instanceof ApiError ? e.message : '인증에 실패했습니다.')
-    }
-  }
-
   const handleSelectAddress = useCallback((result: PostcodeResult) => {
     setZipCd(result.zipCd)
     setAddr(result.addr)
@@ -118,7 +84,7 @@ function SignupPage() {
     if (idCheck !== 'ok') return setError('아이디 중복확인을 해 주세요.')
     if (passwordError) return setError(passwordError)
     if (password !== passwordConfirm) return setError('비밀번호와 비밀번호 확인이 다릅니다.')
-    if (emailCheck !== 'ok') return setError('이메일 인증을 끝내 주세요.')
+    if (!emailVerified) return setError('이메일 인증을 끝내 주세요.')
     if (!zipCd || !addr) return setError('주소를 검색해 주세요.')
 
     setSubmitting(true)
@@ -284,50 +250,12 @@ function SignupPage() {
             </div>
 
             {/* 이메일 인증 */}
-            <div className="space-y-2">
-              <Label htmlFor="email">이메일</Label>
-              <div className="flex gap-2">
-                <Input
-                  id="email"
-                  type="email"
-                  value={email}
-                  onChange={(event) => changeEmail(event.target.value)}
-                  autoComplete="email"
-                  maxLength={200}
-                  required
-                />
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={!email.includes('@') || emailCheck === 'ok'}
-                  onClick={handleSendCode}
-                >
-                  {emailSent ? '재발송' : '인증요청'}
-                </Button>
-              </div>
-
-              {emailSent && emailCheck !== 'ok' && (
-                <div className="flex gap-2">
-                  <Input
-                    id="emailCode"
-                    value={emailCode}
-                    onChange={(event) => setEmailCode(event.target.value)}
-                    inputMode="numeric"
-                    maxLength={10}
-                    placeholder="인증코드 6자리"
-                  />
-                  <Button type="button" variant="outline" onClick={handleVerifyCode}>
-                    확인
-                  </Button>
-                </div>
-              )}
-
-              {emailMsg && (
-                <p className={emailCheck === 'ok' ? 'text-sm text-emerald-600' : 'text-sm text-muted-foreground'}>
-                  {emailMsg}
-                </p>
-              )}
-            </div>
+            <EmailVerifyField
+              purpose="SIGNUP"
+              email={email}
+              onEmailChange={setEmail}
+              onVerified={(code) => setEmailVerified(code !== null)}
+            />
 
             {/* 휴대전화 */}
             <div className="space-y-2">

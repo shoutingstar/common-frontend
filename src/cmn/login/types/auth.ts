@@ -32,6 +32,24 @@ export interface SignupRequest {
   agree: boolean
 }
 
+/** 이메일 인증의 목적. 서버 cmn_email_auth.purpose 와 같은 값이다. */
+export type EmailAuthPurpose = 'SIGNUP' | 'FIND_ID' | 'RESET_PW'
+
+/** 아이디 찾기 결과. */
+export interface FindIdResponse {
+  loginId: string
+  /** 가입일시 (ISO 문자열) */
+  regDt: string | null
+}
+
+/** 비밀번호 재설정 요청. */
+export interface PasswordResetRequest {
+  email: string
+  code: string
+  password: string
+  passwordConfirm: string
+}
+
 /** 아이디 중복확인 결과. */
 export interface IdCheckResponse {
   loginId: string
