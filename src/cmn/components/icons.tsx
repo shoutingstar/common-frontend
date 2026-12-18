@@ -41,3 +41,12 @@ export function ChevronUpIcon(props: SVGProps<SVGSVGElement>) {
     </svg>
   )
 }
+
+export function XIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M18 6 6 18" />
+      <path d="m6 6 12 12" />
+    </svg>
+  )
+}

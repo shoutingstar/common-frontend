@@ -15,10 +15,25 @@ export interface LoginRequest {
   password: string
 }
 
-/** 회원가입 요청. */
+/** 회원가입 요청. 서버의 SignupRequest 와 항목이 같다. */
 export interface SignupRequest {
   loginId: string
   userNm: string
   password: string
-  email?: string
+  passwordConfirm: string
+  email: string
+  mobileNo: string
+  /** 집전화는 선택 입력이다. */
+  telNo: string
+  zipCd: string
+  addr: string
+  addrDetail: string
+  /** 필수정보 수집·이용 동의 */
+  agree: boolean
+}
+
+/** 아이디 중복확인 결과. */
+export interface IdCheckResponse {
+  loginId: string
+  available: boolean
 }

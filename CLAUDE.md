@@ -59,7 +59,7 @@ frontend/
 
 | 기능 폴더 | 담당 |
 | --- | --- |
-| `cmn/login/` | 로그인 화면, 세션 상태, 접근 차단 |
+| `cmn/login/` | 로그인·회원가입 화면, 세션 상태, 접근 차단 |
 | `cmn/layout/` | 로그인 후 공통 틀 (사이드바 + 헤더) |
 | `cmn/menu/` | 내 메뉴 조회와 메뉴 관련 타입 |
 | `cmn/health/` | 백엔드 연결 상태 |
@@ -68,11 +68,15 @@ frontend/
 | 경로 | 내용 |
 | --- | --- |
 | `cmn/login/components/LoginPage.tsx` | 로그인 화면 |
+| `cmn/login/components/SignupPage.tsx` | 회원가입 화면 (1단계 동의 → 2단계 입력) |
+| `cmn/login/components/PostcodeDialog.tsx` | 주소 검색 모달 |
 | `cmn/login/components/ProtectedRoute.tsx` | 미인증 접근 차단 |
 | `cmn/login/components/AdminRoute.tsx` | 관리자 아닌 사용자의 관리 화면 접근 차단 |
 | `cmn/login/hooks/useAuth.tsx` | `AuthProvider` / `useAuth` (세션 상태, 권한 코드 포함) |
 | `cmn/login/services/authService.ts` | 로그인·로그아웃·회원가입·토큰 재발급 |
-| `cmn/login/types/auth.ts` | `AuthUser`, `LoginRequest`, `SignupRequest` |
+| `cmn/login/types/auth.ts` | `AuthUser`, `LoginRequest`, `SignupRequest`, `IdCheckResponse` |
+| `cmn/login/utils/password.ts` | 비밀번호 규칙 (서버 PasswordPolicy 와 같은 기준) |
+| `cmn/login/utils/postcode.ts` | 카카오 우편번호 스크립트 로딩·embed 헬퍼 |
 | `cmn/layout/components/AppLayout.tsx` | 좌측 사이드바에 내 메뉴를 그리는 공통 틀 |
 | `cmn/menu/services/menuService.ts` | 내 메뉴 조회 (사이드바용) |
 | `cmn/menu/types/menu.ts` | `MenuNode`, `Program`, `Authority` 등 |
@@ -85,7 +89,7 @@ frontend/
 
 | 경로 | 내용 |
 | --- | --- |
-| `cmn/components/ui/` | shadcn/ui 컴포넌트 (button, input, label, card, alert, tabs, table, select, checkbox, textarea) |
+| `cmn/components/ui/` | shadcn/ui 컴포넌트 (button, input, label, card, alert, tabs, table, select, checkbox, textarea, dialog) |
 | `cmn/components/icons.tsx` | shadcn 이 쓰는 아이콘. lucide-react 대신 직접 그렸다 |
 | `cmn/services/apiClient.ts` | fetch 래퍼 (`api.get/post/put/delete`), `ApiError` |
 | `cmn/utils/cn.ts` | Tailwind 클래스 병합 (shadcn 필수) |
@@ -126,6 +130,27 @@ shadcn 이 끌어오는 공통 Hook 이 생기면 그때 횡단 요소로 그 �
 - 관리자 전용 화면은 `AdminRoute` 로 감싼다.
   실제 차단은 서버가 하고, 이건 권한 없는 사용자에게 빈 화면을 보여 주지 않으려는 정리용이다.
 
+### 회원가입 화면 규칙
+
+- 회원가입은 두 단계다. 1단계에서 필수정보 수집·이용 동의를 받고, 동의해야 2단계 입력 화면이 열린다.
+- 아이디 중복확인과 이메일 인증은 **끝내야 신청이 된다.** 아이디나 이메일을 고치면 그 결과는 무효가 된다.
+- 비밀번호 규칙은 `cmn/login/utils/password.ts` 에 있다.
+  서버 `cmn/login/util/PasswordPolicy.java` 와 같은 기준이니 바꿀 때 둘 다 고친다.
+  화면 검사는 미리 알려 주는 용도일 뿐이고, 실제 차단은 서버가 한다.
+- 주소 검색은 카카오 우편번호 서비스를 쓴다. 승인키는 필요 없다.
+  스크립트는 `cmn/login/utils/postcode.ts` 가 처음 검색할 때 한 번만 내려받는다.
+  (스크립트 주소는 `t1.kakaocdn.net`. 예전 `t1.daumcdn.net` 은 2026-12-20 종료 예정이다.)
+- 검색 UI 는 팝업(`open`)이 아니라 shadcn `Dialog` 모달 안에 끼워 넣는다(`embed`).
+  팝업은 브라우저 차단 설정에 걸리면 사용자가 손쓸 방법이 없다.
+  모달은 `cmn/login/components/PostcodeDialog.tsx` 다. 다른 화면에서도 그대로 쓸 수 있다.
+- **모달 안에 외부 스크립트를 그릴 때는 `useRef` 가 아니라 콜백 ref 를 쓴다.**
+  Radix 는 모달 내용을 Portal 로 나중에 붙이기 때문에, effect 가 도는 시점에 `ref.current` 가
+  아직 비어 있어서 한 번 걸러지면 다시 실행되지 않는다.
+- 주소 검색 모달은 닫기(X)와 배경 클릭으로 닫힌다. **ESC 는 듣지 않는다.**
+  검색 UI 가 교차 출처 iframe 이라 그 안에 포커스가 있으면 키 이벤트가 밖으로 나오지 않는다.
+  고칠 수 있는 문제가 아니니 버그로 보지 않는다.
+- 인증코드·비밀번호를 화면 상태나 로그에 남기지 않는다.
+
 ### UI 작성 규칙
 
 - 스타일은 Tailwind CSS v4 유틸리티로 작성한다. 별도 CSS 파일을 새로 만들지 않는다.
@@ -140,6 +165,10 @@ shadcn 이 끌어오는 공통 Hook 이 생기면 그때 횡단 요소로 그 �
   `ui:fix` 가 꼭 필요하다. TypeScript 7 에서 `baseUrl` 이 없어져 shadcn 이 별칭을 못 읽는 탓에
   `import { cn } from "cn"` 처럼 잘못된 경로를 쓰고, 아이콘도 lucide-react 를 끌어온다.
   이 스크립트가 둘 다 이 저장소 규칙으로 바꿔 준다.
+- **`ui:add` 뒤에는 `git diff package.json` 을 꼭 본다.**
+  shadcn 이 위의 잘못된 `from "cn"` 을 진짜 패키지로 알고 엉뚱한 `cn` 패키지를 설치한다.
+  들어왔으면 `npm uninstall cn` 으로 지운다. radix 는 통합 `radix-ui` 패키지만 쓴다.
+- shadcn 이 `@/cmn/components/icons` 에 없는 아이콘을 쓰면 그 아이콘을 `icons.tsx` 에 추가한다.
 - 아이콘이 더 필요하면 `cmn/components/icons.tsx` 에 추가한다.
   수가 많아지면 그때 lucide-react 도입을 논의한다.
 - 경로 별칭은 `@/` → `src/` 이다 (`tsconfig.json`, `vite.config.ts`).

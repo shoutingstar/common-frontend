@@ -1,5 +1,5 @@
 import { api } from '@/cmn/services/apiClient'
-import type { AuthUser, LoginRequest, SignupRequest } from '@/cmn/login/types/auth'
+import type { AuthUser, IdCheckResponse, LoginRequest, SignupRequest } from '@/cmn/login/types/auth'
 
 /**
  * 인증 API.
@@ -10,6 +10,18 @@ export const login = (body: LoginRequest) => api.post<AuthUser>('/api/auth/login
 export const signup = (body: SignupRequest) => api.post<AuthUser>('/api/auth/signup', body)
 
 export const logout = () => api.post<void>('/api/auth/logout', {})
+
+/** 아이디 중복확인. */
+export const checkLoginId = (loginId: string) =>
+  api.get<IdCheckResponse>(`/api/auth/check-id?loginId=${encodeURIComponent(loginId)}`)
+
+/** 이메일 인증코드 발송. */
+export const sendEmailCode = (email: string) =>
+  api.post<void>('/api/auth/email/send', { email })
+
+/** 이메일 인증코드 확인. */
+export const verifyEmailCode = (email: string, code: string) =>
+  api.post<void>('/api/auth/email/verify', { email, code })
 
 export const refresh = () => api.post<AuthUser>('/api/auth/refresh', {})
 

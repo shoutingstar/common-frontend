@@ -91,6 +91,15 @@ function LoginPage() {
             <Button type="submit" className="w-full" disabled={submitting}>
               {submitting ? '로그인 중…' : '로그인'}
             </Button>
+
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full"
+              onClick={() => void navigate('/signup')}
+            >
+              회원가입
+            </Button>
           </form>
         </CardContent>
       </Card>

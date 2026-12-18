@@ -4,6 +4,7 @@ import AppLayout from '@/cmn/layout/components/AppLayout'
 import HomePage from '@/cmn/home/components/HomePage'
 import LoginPage from '@/cmn/login/components/LoginPage'
 import ProtectedRoute from '@/cmn/login/components/ProtectedRoute'
+import SignupPage from '@/cmn/login/components/SignupPage'
 import { AuthProvider } from '@/cmn/login/hooks/useAuth'
 import MenuManagePage from '@/system/menu/components/MenuManagePage'
 
@@ -13,6 +14,7 @@ function App() {
       <AuthProvider>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/signup" element={<SignupPage />} />
           <Route element={<ProtectedRoute />}>
             <Route element={<AppLayout />}>
               <Route path="/" element={<HomePage />} />

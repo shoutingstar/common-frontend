@@ -8,7 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "ui:add": "shadcn add",
+    "ui:add": "npx --yes shadcn@latest add",
     "ui:fix": "node scripts/fix-ui-imports.mjs"
   },
   "dependencies": {
