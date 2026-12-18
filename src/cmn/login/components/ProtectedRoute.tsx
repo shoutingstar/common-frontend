@@ -1,5 +1,5 @@
 import { Navigate, Outlet } from 'react-router'
-import { useAuth } from '@/cmn/hooks/useAuth'
+import { useAuth } from '@/cmn/login/hooks/useAuth'
 
 /** 로그인하지 않은 접근을 로그인 화면으로 돌려보낸다. */
 function ProtectedRoute() {

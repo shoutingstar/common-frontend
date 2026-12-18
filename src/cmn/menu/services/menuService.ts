@@ -1,5 +1,5 @@
-import { api } from './apiClient'
-import type { MenuNode } from '../types/menu'
+import { api } from '@/cmn/services/apiClient'
+import type { MenuNode } from '@/cmn/menu/types/menu'
 
 /**
  * 사이드바에 쓰는 내 메뉴.

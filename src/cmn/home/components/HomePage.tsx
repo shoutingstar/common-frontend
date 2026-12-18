@@ -1,5 +1,5 @@
-import HealthCard from '@/cmn/components/HealthCard'
-import { useAuth } from '@/cmn/hooks/useAuth'
+import HealthCard from '@/cmn/health/components/HealthCard'
+import { useAuth } from '@/cmn/login/hooks/useAuth'
 
 /** 로그인 후 첫 화면. 화면 틀과 메뉴는 AppLayout 이 담당한다. */
 function HomePage() {

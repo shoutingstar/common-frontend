@@ -11,7 +11,7 @@ import {
 } from '@/cmn/components/ui/card'
 import { Input } from '@/cmn/components/ui/input'
 import { Label } from '@/cmn/components/ui/label'
-import { useAuth } from '@/cmn/hooks/useAuth'
+import { useAuth } from '@/cmn/login/hooks/useAuth'
 
 /** 로그인 화면. */
 function LoginPage() {

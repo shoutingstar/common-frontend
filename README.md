@@ -7,28 +7,40 @@ React 19 + TypeScript + Vite 프론트엔드.
 ```
 common-frontend
 ├─ src
-│  ├─ cmn                공통 영역 (CLAUDE.md 2항)
-│  │  ├─ components      ui/(shadcn), icons, AppLayout, LoginPage, HomePage,
-│  │  │                  ProtectedRoute, AdminRoute, HealthCard
-│  │  ├─ hooks           useAuth (AuthProvider / 세션 상태)
-│  │  ├─ services        apiClient(fetch 래퍼), authService, menuService, healthService
-│  │  ├─ types           auth, menu, health
-│  │  ├─ utils           cn (Tailwind 클래스 병합)
-│  │  └─ styles          index.css (Tailwind v4 + shadcn 테마 변수)
-│  ├─ system             시스템 관리 업무
-│  │  ├─ components      MenuManagePage + 탭 4개
-│  │  ├─ services        systemService
-│  │  └─ utils           menuTree
-│  ├─ App.tsx            라우터 + AuthProvider
+│  ├─ cmn                        공통 영역 (CLAUDE.md 2항)
+│  │  ├─ components              횡단 UI — ui/(shadcn), icons
+│  │  ├─ services                apiClient (fetch 래퍼)
+│  │  ├─ utils                   cn (Tailwind 클래스 병합)
+│  │  ├─ styles                  index.css (Tailwind v4 + shadcn 테마 변수)
+│  │  ├─ login                   로그인 화면, useAuth, ProtectedRoute, AdminRoute
+│  │  ├─ layout                  AppLayout (사이드바 + 헤더)
+│  │  ├─ menu                    내 메뉴 조회, 메뉴 타입
+│  │  ├─ health                  백엔드 연결 상태
+│  │  └─ home                    로그인 후 첫 화면
+│  ├─ system                     시스템 관리 업무
+│  │  └─ menu                    메뉴관리 화면 (MenuManagePage + 탭 4개, systemService, menuTree)
+│  ├─ App.tsx                    라우터 + AuthProvider
 │  └─ main.tsx
 ├─ scripts
-│  └─ fix-ui-imports.mjs shadcn add 뒤 import 경로 교정 (npm run ui:fix)
-├─ components.json       shadcn/ui 설정
-├─ vite.config.ts        @ 별칭, tailwind 플러그인, /api dev proxy
+│  └─ fix-ui-imports.mjs         shadcn add 뒤 import 경로 교정 (npm run ui:fix)
+├─ components.json               shadcn/ui 설정
+├─ vite.config.ts                @ 별칭, tailwind 플러그인, /api dev proxy
 └─ .env.example
 ```
 
-업무 화면은 `src/<업무명>/` 디렉터리를 만들어 추가한다 (`components` / `services` / `types`).
+`cmn` 과 업무 디렉터리 모두 **기능 폴더가 먼저**고, 그 아래에 `components` / `hooks` /
+`services` / `types` / `utils` 중 필요한 것만 둔다. 백엔드 저장소와 같은 기준이다.
+
+```
+<기능명>/
+├─ components/   화면·조각
+├─ hooks/        그 기능 전용 Hook
+├─ services/     API 호출
+├─ types/        타입
+└─ utils/        헬퍼
+```
+
+업무 화면은 `src/<업무명>/<기능명>/` 으로 추가한다.
 
 ## 요구 사항
 
@@ -79,7 +91,7 @@ npm run lint
 
 ## 새 화면 추가하기
 
-1. `src/<업무명>/components/` 에 화면을 만든다.
+1. `src/<업무명>/<기능명>/components/` 에 화면을 만든다.
 2. `App.tsx` 라우터에 경로를 등록한다.
 3. 메뉴관리 화면 `프로그램` 탭에서 **2번과 같은 경로**로 프로그램을 등록한다.
 4. `메뉴` 탭에서 메뉴를 만들고 그 프로그램을 연결한다.
@@ -91,7 +103,7 @@ npm run lint
 
 - 토큰은 서버가 **httpOnly 쿠키**로 내려주므로 프론트에서 토큰을 저장하거나 헤더에 싣지 않는다.
   `fetch` 는 같은 출처(dev 는 프록시)라 쿠키가 자동으로 실린다.
-- 세션 상태는 `cmn/hooks/useAuth` 의 `AuthProvider` 가 들고 있다.
+- 세션 상태는 `cmn/login/hooks/useAuth` 의 `AuthProvider` 가 들고 있다.
   새로고침하면 `/api/auth/me` 로 복구하고, 401 이면 `/api/auth/refresh` 를 한 번 시도한다.
 - 로그인 안 한 상태로 보호 화면에 들어가면 `ProtectedRoute` 가 `/login` 으로 돌려보낸다.
 - 관리자 전용 화면은 `AdminRoute` 가 막는다. 실제 차단은 서버가 하고 이건 화면 정리용이다.

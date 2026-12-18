@@ -14,9 +14,9 @@ import {
   TableHeader,
   TableRow,
 } from '@/cmn/components/ui/table'
-import type { AuthUser } from '@/cmn/types/auth'
-import type { Authority } from '@/cmn/types/menu'
-import { grantUserAuthority } from '@/system/services/systemService'
+import type { AuthUser } from '@/cmn/login/types/auth'
+import type { Authority } from '@/cmn/menu/types/menu'
+import { grantUserAuthority } from '@/system/menu/services/systemService'
 
 interface Props {
   users: AuthUser[]

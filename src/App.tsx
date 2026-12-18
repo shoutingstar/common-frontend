@@ -1,11 +1,11 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
-import AdminRoute from '@/cmn/components/AdminRoute'
-import AppLayout from '@/cmn/components/AppLayout'
-import HomePage from '@/cmn/components/HomePage'
-import LoginPage from '@/cmn/components/LoginPage'
-import ProtectedRoute from '@/cmn/components/ProtectedRoute'
-import { AuthProvider } from '@/cmn/hooks/useAuth'
-import MenuManagePage from '@/system/components/MenuManagePage'
+import AdminRoute from '@/cmn/login/components/AdminRoute'
+import AppLayout from '@/cmn/layout/components/AppLayout'
+import HomePage from '@/cmn/home/components/HomePage'
+import LoginPage from '@/cmn/login/components/LoginPage'
+import ProtectedRoute from '@/cmn/login/components/ProtectedRoute'
+import { AuthProvider } from '@/cmn/login/hooks/useAuth'
+import MenuManagePage from '@/system/menu/components/MenuManagePage'
 
 function App() {
   return (

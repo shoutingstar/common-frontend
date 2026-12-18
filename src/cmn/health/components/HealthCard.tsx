@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Button } from '@/cmn/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/cmn/components/ui/card'
-import { fetchHealth } from '@/cmn/services/healthService'
-import type { Health } from '@/cmn/types/health'
+import { fetchHealth } from '@/cmn/health/services/healthService'
+import type { Health } from '@/cmn/health/types/health'
 
 /** 백엔드 연결 상태를 보여주는 공통 컴포넌트. */
 function HealthCard() {

@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router'
 import { Button } from '@/cmn/components/ui/button'
-import { useAuth } from '@/cmn/hooks/useAuth'
-import { fetchMyMenus } from '@/cmn/services/menuService'
-import type { MenuNode } from '@/cmn/types/menu'
+import { useAuth } from '@/cmn/login/hooks/useAuth'
+import { fetchMyMenus } from '@/cmn/menu/services/menuService'
+import type { MenuNode } from '@/cmn/menu/types/menu'
 import { cn } from '@/cmn/utils/cn'
 
 /** 메뉴 한 가지를 그린다. 프로그램이 연결된 메뉴만 링크가 된다. */

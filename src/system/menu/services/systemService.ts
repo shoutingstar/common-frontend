@@ -5,8 +5,8 @@ import type {
   MenuRequest,
   Program,
   ProgramRequest,
-} from '@/cmn/types/menu'
-import type { AuthUser } from '@/cmn/types/auth'
+} from '@/cmn/menu/types/menu'
+import type { AuthUser } from '@/cmn/login/types/auth'
 
 /**
  * 시스템 관리 API. 전부 관리자 권한이 있어야 호출된다.

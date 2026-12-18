@@ -18,8 +18,8 @@ import {
   TableRow,
 } from '@/cmn/components/ui/table'
 import { Textarea } from '@/cmn/components/ui/textarea'
-import type { Program, ProgramRequest } from '@/cmn/types/menu'
-import { createProgram, deleteProgram, updateProgram } from '@/system/services/systemService'
+import type { Program, ProgramRequest } from '@/cmn/menu/types/menu'
+import { createProgram, deleteProgram, updateProgram } from '@/system/menu/services/systemService'
 
 const emptyForm: ProgramRequest = {
   programNm: '',

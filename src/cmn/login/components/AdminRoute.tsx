@@ -1,5 +1,5 @@
 import { Navigate, Outlet } from 'react-router'
-import { useAuth } from '@/cmn/hooks/useAuth'
+import { useAuth } from '@/cmn/login/hooks/useAuth'
 
 /**
  * 관리자 전용 화면을 감싼다. 관리자가 아니면 첫 화면으로 돌려보낸다.

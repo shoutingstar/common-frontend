@@ -1,7 +1,7 @@
 import { createContext, use, useCallback, useEffect, useState, type ReactNode } from 'react'
-import { ApiError } from '../services/apiClient'
-import * as authService from '../services/authService'
-import type { AuthUser, LoginRequest } from '../types/auth'
+import { ApiError } from '@/cmn/services/apiClient'
+import * as authService from '@/cmn/login/services/authService'
+import type { AuthUser, LoginRequest } from '@/cmn/login/types/auth'
 
 interface AuthContextValue {
   /** 로그인한 사용자. 비로그인 상태면 null. */

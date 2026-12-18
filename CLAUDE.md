@@ -31,57 +31,91 @@ React + TypeScript 프론트엔드 저장소의 개발 지침이다.
 ## 2. 공통 요소 관리 (CMN)
 
 공통 기능은 반드시 `src/cmn/` 하위에서 관리한다.
+`cmn` 안에서는 **기능 단위로 대표 폴더**를 만들고 그 아래에 종류별 폴더를 둔다.
+종류를 먼저 나눈 뒤 그 밑에 모든 화면을 늘어놓지 않는다. (백엔드 저장소와 같은 기준이다.)
 
 ```
 frontend/
 └── src/
     ├── cmn/
-    │   ├── components/   # 공통 컴포넌트
-    │   ├── hooks/        # 공통 Hooks
-    │   ├── utils/        # 공통 유틸리티
-    │   ├── constants/    # 공통 상수
-    │   ├── services/     # 공통 API 서비스
-    │   ├── types/        # 공통 타입
-    │   └── styles/       # 공통 스타일
-    └── 업무별 디렉터리/
+    │   ├── components/      # 기능에 속하지 않는 횡단 UI (ui/, icons)
+    │   ├── services/        # apiClient
+    │   ├── utils/           # cn
+    │   ├── styles/          # 전역 스타일
+    │   └── <기능명>/        # 기능별 대표 폴더
+    │       ├── components/
+    │       ├── hooks/
+    │       ├── services/
+    │       └── types/
+    └── <업무명>/
+        └── <기능명>/        # 업무도 같은 구성
 ```
 
-### 현재 cmn 구성
+`components/ui` `components/icons.tsx` `services/apiClient.ts` `utils/cn.ts` `styles/`
+는 특정 기능의 것이 아니므로 `cmn` 바로 아래에 둔다.
+기능 폴더는 필요한 종류만 만든다 (예: `home` 은 `components` 만 있다).
+
+### 현재 cmn 기능 폴더
+
+| 기능 폴더 | 담당 |
+| --- | --- |
+| `cmn/login/` | 로그인 화면, 세션 상태, 접근 차단 |
+| `cmn/layout/` | 로그인 후 공통 틀 (사이드바 + 헤더) |
+| `cmn/menu/` | 내 메뉴 조회와 메뉴 관련 타입 |
+| `cmn/health/` | 백엔드 연결 상태 |
+| `cmn/home/` | 로그인 후 첫 화면 |
+
+| 경로 | 내용 |
+| --- | --- |
+| `cmn/login/components/LoginPage.tsx` | 로그인 화면 |
+| `cmn/login/components/ProtectedRoute.tsx` | 미인증 접근 차단 |
+| `cmn/login/components/AdminRoute.tsx` | 관리자 아닌 사용자의 관리 화면 접근 차단 |
+| `cmn/login/hooks/useAuth.tsx` | `AuthProvider` / `useAuth` (세션 상태, 권한 코드 포함) |
+| `cmn/login/services/authService.ts` | 로그인·로그아웃·회원가입·토큰 재발급 |
+| `cmn/login/types/auth.ts` | `AuthUser`, `LoginRequest`, `SignupRequest` |
+| `cmn/layout/components/AppLayout.tsx` | 좌측 사이드바에 내 메뉴를 그리는 공통 틀 |
+| `cmn/menu/services/menuService.ts` | 내 메뉴 조회 (사이드바용) |
+| `cmn/menu/types/menu.ts` | `MenuNode`, `Program`, `Authority` 등 |
+| `cmn/health/components/HealthCard.tsx` | 백엔드 연결 상태 카드 |
+| `cmn/health/services/healthService.ts` | `GET /api/health` 호출 |
+| `cmn/health/types/health.ts` | `Health` 타입 |
+| `cmn/home/components/HomePage.tsx` | 로그인 후 첫 화면 |
+
+### 횡단 요소
 
 | 경로 | 내용 |
 | --- | --- |
 | `cmn/components/ui/` | shadcn/ui 컴포넌트 (button, input, label, card, alert, tabs, table, select, checkbox, textarea) |
 | `cmn/components/icons.tsx` | shadcn 이 쓰는 아이콘. lucide-react 대신 직접 그렸다 |
-| `cmn/components/AppLayout.tsx` | 로그인 후 공통 틀. 좌측 사이드바에 내 메뉴를 그린다 |
-| `cmn/components/LoginPage.tsx` | 로그인 화면 |
-| `cmn/components/HomePage.tsx` | 로그인 후 첫 화면 |
-| `cmn/components/ProtectedRoute.tsx` | 미인증 접근 차단 |
-| `cmn/components/AdminRoute.tsx` | 관리자 아닌 사용자의 관리 화면 접근 차단 |
-| `cmn/components/HealthCard.tsx` | 백엔드 연결 상태 카드 |
-| `cmn/hooks/useAuth.tsx` | `AuthProvider` / `useAuth` (세션 상태, 권한 코드 포함) |
 | `cmn/services/apiClient.ts` | fetch 래퍼 (`api.get/post/put/delete`), `ApiError` |
-| `cmn/services/authService.ts` | 로그인·로그아웃·회원가입·토큰 재발급 |
-| `cmn/services/menuService.ts` | 내 메뉴 조회 (사이드바용) |
-| `cmn/services/healthService.ts` | `GET /api/health` 호출 |
-| `cmn/types/auth.ts` | `AuthUser`, `LoginRequest`, `SignupRequest` |
-| `cmn/types/menu.ts` | `MenuNode`, `Program`, `Authority` 등 |
-| `cmn/types/health.ts` | `Health` 타입 |
 | `cmn/utils/cn.ts` | Tailwind 클래스 병합 (shadcn 필수) |
 | `cmn/styles/index.css` | Tailwind v4 + shadcn 테마 변수 |
 
+`components.json` 의 `hooks` 별칭은 `@/cmn/hooks` 를 가리킨다.
+shadcn 이 끌어오는 공통 Hook 이 생기면 그때 횡단 요소로 그 폴더에 받는다.
+
 ### 업무 패키지
 
-업무 화면은 `src/<업무명>/` 아래에 `components` / `services` / `types` 로 나눠 만든다.
+업무 화면도 `src/<업무명>/<기능명>/` 아래에 `components` / `services` / `types` / `utils` 로 나눈다.
 
 | 경로 | 내용 |
 | --- | --- |
-| `system/components/MenuManagePage.tsx` | 메뉴관리 화면 (탭 4개) |
-| `system/components/MenuTab.tsx` | 메뉴 등록·수정·삭제 |
-| `system/components/ProgramTab.tsx` | 프로그램(화면 URL) 관리 |
-| `system/components/AuthorityTab.tsx` | 권한별 메뉴 매핑 |
-| `system/components/UserAuthorityTab.tsx` | 사용자 권한 부여 |
-| `system/services/systemService.ts` | 시스템 관리 API 호출 |
-| `system/utils/menuTree.ts` | 메뉴 트리를 평면 목록으로 펴는 헬퍼 |
+| `system/menu/components/MenuManagePage.tsx` | 메뉴관리 화면 (탭 4개) |
+| `system/menu/components/MenuTab.tsx` | 메뉴 등록·수정·삭제 |
+| `system/menu/components/ProgramTab.tsx` | 프로그램(화면 URL) 관리 |
+| `system/menu/components/AuthorityTab.tsx` | 권한별 메뉴 매핑 |
+| `system/menu/components/UserAuthorityTab.tsx` | 사용자 권한 부여 |
+| `system/menu/services/systemService.ts` | 시스템 관리 API 호출 |
+| `system/menu/utils/menuTree.ts` | 메뉴 트리를 평면 목록으로 펴는 헬퍼 |
+
+한 화면을 이루는 파일은 탭이 여러 개라도 한 기능 폴더에 같이 둔다.
+
+### 기능 사이의 참조
+
+- import 는 상대경로 대신 `@/` 절대경로로 쓴다. 파일을 옮겨도 경로가 깨지지 않는다.
+- 다른 기능의 것을 쓸 때는 그 기능 폴더에서 바로 가져온다.
+  (예: `import { useAuth } from '@/cmn/login/hooks/useAuth'`)
+- 같은 타입·함수를 두 기능에 복사하지 않는다. 담당 기능 한 곳에만 둔다.
 
 ### 메뉴 연동 규칙
 

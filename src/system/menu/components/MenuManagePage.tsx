@@ -1,18 +1,18 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Alert, AlertDescription } from '@/cmn/components/ui/alert'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/cmn/components/ui/tabs'
-import type { AuthUser } from '@/cmn/types/auth'
-import type { Authority, MenuNode, Program } from '@/cmn/types/menu'
+import type { AuthUser } from '@/cmn/login/types/auth'
+import type { Authority, MenuNode, Program } from '@/cmn/menu/types/menu'
 import {
   fetchAuthorities,
   fetchMenus,
   fetchPrograms,
   fetchUsers,
-} from '@/system/services/systemService'
-import AuthorityTab from '@/system/components/AuthorityTab'
-import MenuTab from '@/system/components/MenuTab'
-import ProgramTab from '@/system/components/ProgramTab'
-import UserAuthorityTab from '@/system/components/UserAuthorityTab'
+} from '@/system/menu/services/systemService'
+import AuthorityTab from '@/system/menu/components/AuthorityTab'
+import MenuTab from '@/system/menu/components/MenuTab'
+import ProgramTab from '@/system/menu/components/ProgramTab'
+import UserAuthorityTab from '@/system/menu/components/UserAuthorityTab'
 
 /**
  * 메뉴관리 화면. 관리자만 들어온다(서버가 403 으로 막는다).

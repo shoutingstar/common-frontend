@@ -1,5 +1,5 @@
-import { api } from './apiClient'
-import type { AuthUser, LoginRequest, SignupRequest } from '../types/auth'
+import { api } from '@/cmn/services/apiClient'
+import type { AuthUser, LoginRequest, SignupRequest } from '@/cmn/login/types/auth'
 
 /**
  * 인증 API.

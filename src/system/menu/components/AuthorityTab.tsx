@@ -9,9 +9,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/cmn/components/ui/select'
-import type { Authority, MenuNode } from '@/cmn/types/menu'
-import { fetchAuthorityMenuIds, saveAuthorityMenuIds } from '@/system/services/systemService'
-import { flattenMenus } from '@/system/utils/menuTree'
+import type { Authority, MenuNode } from '@/cmn/menu/types/menu'
+import { fetchAuthorityMenuIds, saveAuthorityMenuIds } from '@/system/menu/services/systemService'
+import { flattenMenus } from '@/system/menu/utils/menuTree'
 
 interface Props {
   authorities: Authority[]

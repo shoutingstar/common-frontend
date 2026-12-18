@@ -18,9 +18,9 @@ import {
   TableRow,
 } from '@/cmn/components/ui/table'
 import { Textarea } from '@/cmn/components/ui/textarea'
-import type { MenuNode, MenuRequest, Program } from '@/cmn/types/menu'
-import { createMenu, deleteMenu, updateMenu } from '@/system/services/systemService'
-import { flattenMenus, indent } from '@/system/utils/menuTree'
+import type { MenuNode, MenuRequest, Program } from '@/cmn/menu/types/menu'
+import { createMenu, deleteMenu, updateMenu } from '@/system/menu/services/systemService'
+import { flattenMenus, indent } from '@/system/menu/utils/menuTree'
 
 const NONE = '__none__'
 
