@@ -4,6 +4,8 @@ React 19 + TypeScript + Vite 프론트엔드.
 백엔드는 별도 저장소: https://github.com/shoutingstar/common-backend
 (전자정부 표준프레임워크 5.0.0 / Spring Boot 3.5.6 / MyBatis / PostgreSQL 17)
 
+지금까지 무엇을 언제 왜 만들었는지는 [docs/개발내역.md](docs/개발내역.md) 에 있다.
+
 ```
 common-frontend
 ├─ src
@@ -15,14 +17,19 @@ common-frontend
 │  │  ├─ login                   로그인 화면, useAuth, ProtectedRoute, AdminRoute
 │  │  ├─ layout                  AppLayout (사이드바 + 헤더)
 │  │  ├─ menu                    내 메뉴 조회, 메뉴 타입
+│  │  ├─ user                    마이페이지
+│  │  ├─ schedule                일정관리 달력 (calendar.ts 로 42칸 계산)
+│  │  ├─ holiday                 공휴일 타입·API (달력과 관리 화면이 함께 쓴다)
 │  │  ├─ health                  백엔드 연결 상태
 │  │  └─ home                    로그인 후 첫 화면
 │  ├─ system                     시스템 관리 업무
-│  │  └─ menu                    메뉴관리 화면 (MenuManagePage + 탭 4개, systemService, menuTree)
+│  │  ├─ menu                    메뉴관리 화면 (MenuManagePage + 탭 4개, systemService, menuTree)
+│  │  └─ holiday                 공휴일관리 화면 (직접 등록 + 공공데이터 동기화)
 │  ├─ App.tsx                    라우터 + AuthProvider
 │  └─ main.tsx
 ├─ scripts
 │  └─ fix-ui-imports.mjs         shadcn add 뒤 import 경로 교정 (npm run ui:fix)
+├─ docs/개발내역.md              무엇을 언제 왜 만들었는지
 ├─ components.json               shadcn/ui 설정
 ├─ vite.config.ts                @ 별칭, tailwind 플러그인, /api dev proxy
 └─ .env.example
