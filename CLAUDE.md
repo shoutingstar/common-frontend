@@ -63,6 +63,7 @@ frontend/
 | `cmn/layout/` | 로그인 후 공통 틀 (사이드바 + 헤더) |
 | `cmn/menu/` | 내 메뉴 조회와 메뉴 관련 타입 |
 | `cmn/health/` | 백엔드 연결 상태 |
+| `cmn/user/` | 마이페이지 (내 정보 수정, 비밀번호 변경, 프로필 사진) |
 | `cmn/home/` | 로그인 후 첫 화면 |
 
 | 경로 | 내용 |
@@ -83,6 +84,9 @@ frontend/
 | `cmn/layout/components/AppLayout.tsx` | 좌측 사이드바에 내 메뉴를 그리는 공통 틀 |
 | `cmn/menu/services/menuService.ts` | 내 메뉴 조회 (사이드바용) |
 | `cmn/menu/types/menu.ts` | `MenuNode`, `Program`, `Authority` 등 |
+| `cmn/user/components/MyPage.tsx` | 마이페이지 (내 정보 / 비밀번호 변경 탭) |
+| `cmn/user/services/userService.ts` | 내 정보 조회·수정, 비밀번호 변경, 프로필 사진 업로드 |
+| `cmn/user/types/user.ts` | `MyProfile`, `ProfileUpdateRequest`, `PasswordChangeRequest` |
 | `cmn/health/components/HealthCard.tsx` | 백엔드 연결 상태 카드 |
 | `cmn/health/services/healthService.ts` | `GET /api/health` 호출 |
 | `cmn/health/types/health.ts` | `Health` 타입 |
@@ -160,6 +164,21 @@ shadcn 이 끌어오는 공통 Hook 이 생기면 그때 횡단 요소로 그 �
   서버가 그 코드를 다시 확인한다. 화면의 "인증했다" 플래그만으로는 통과하지 않는다.
 - 비밀번호 재설정은 인증을 마쳐야 입력란이 열린다. 이메일을 고치면 입력하던 비밀번호도 지운다.
 - 인증코드·비밀번호를 화면 상태나 로그에 남기지 않는다.
+
+### 마이페이지 화면 규칙
+
+- 진입은 머리말의 자기 이름이다. 경로는 `/mypage` 이고 로그인해야 들어간다.
+- 아이디와 이메일은 보여 주기만 하고 `disabled` 로 둔다. 서버도 안 받으니 모양만 맞추는 게 아니다.
+- 주소 검색은 `PostcodeDialog` 를 그대로 쓴다. 회원가입과 같은 모달이다.
+- 비밀번호 규칙은 `cmn/login/utils/password.ts` 하나를 쓴다. 마이페이지용을 따로 두지 않는다.
+- **비밀번호를 바꾸면 서버가 모든 로그인을 끊는다.** 그러니 성공 뒤에는 화면에 그 사실을 알리고
+  `logout()` 한 다음 로그인 화면으로 보낸다. 안 그러면 조금 뒤 아무 데서나 튕긴다.
+- 이름을 바꾸면 `useAuth` 의 `reloadUser()` 를 불러 머리말 이름도 같이 맞춘다.
+- 프로필 사진은 경로를 받지 않고 `hasProfileImage` 만 받는다.
+  사진은 `GET /api/users/me/profile-image` 로 가져오고, 바꾼 뒤에는 `?v=` 를 올려 다시 받게 한다.
+- 파일 전송은 `api.upload` 를 쓴다. `FormData` 일 때 `Content-Type` 을 직접 달면 안 된다.
+  브라우저가 multipart 경계까지 넣어 만들어야 하기 때문이다 (`apiClient.ts` 가 알아서 뺀다).
+- 화면에서 형식·크기를 미리 거르는 것은 사용자 편의일 뿐이다. 실제 차단은 서버가 한다.
 
 ### UI 작성 규칙
 

@@ -95,7 +95,12 @@ function AppLayout() {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex items-center justify-end gap-3 border-b px-6 py-3">
-          <span className="text-sm">
+          {/* 이름을 누르면 마이페이지로 간다. */}
+          <button
+            type="button"
+            className="text-sm hover:underline"
+            onClick={() => void navigate('/mypage')}
+          >
             <strong>{user?.userNm}</strong>
             <span className="text-muted-foreground"> ({user?.loginId})</span>
             {user?.authCd && (
@@ -103,7 +108,7 @@ function AppLayout() {
                 {user.authCd}
               </span>
             )}
-          </span>
+          </button>
           <Button variant="outline" size="sm" onClick={() => void handleLogout()}>
             로그아웃
           </Button>

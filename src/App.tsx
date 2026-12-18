@@ -6,6 +6,7 @@ import FindIdPage from '@/cmn/login/components/FindIdPage'
 import LoginPage from '@/cmn/login/components/LoginPage'
 import ResetPasswordPage from '@/cmn/login/components/ResetPasswordPage'
 import ProtectedRoute from '@/cmn/login/components/ProtectedRoute'
+import MyPage from '@/cmn/user/components/MyPage'
 import SignupPage from '@/cmn/login/components/SignupPage'
 import { AuthProvider } from '@/cmn/login/hooks/useAuth'
 import MenuManagePage from '@/system/menu/components/MenuManagePage'
@@ -22,6 +23,7 @@ function App() {
           <Route element={<ProtectedRoute />}>
             <Route element={<AppLayout />}>
               <Route path="/" element={<HomePage />} />
+              <Route path="/mypage" element={<MyPage />} />
               <Route element={<AdminRoute />}>
                 {/* cmn_program.program_url 과 같은 경로여야 메뉴에서 이동한다. */}
                 <Route path="/system/menu" element={<MenuManagePage />} />

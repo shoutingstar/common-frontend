@@ -13,8 +13,14 @@ export class ApiError extends Error {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  // FormData 를 보낼 때는 Content-Type 을 직접 달면 안 된다.
+  // 브라우저가 multipart 경계(boundary)까지 넣어 만들어 주기 때문이다.
+  const isFormData = init?.body instanceof FormData
+
   const response = await fetch(`${BASE_URL}${path}`, {
-    headers: { 'Content-Type': 'application/json', ...init?.headers },
+    headers: isFormData
+      ? { ...init?.headers }
+      : { 'Content-Type': 'application/json', ...init?.headers },
     ...init,
   })
 
@@ -40,4 +46,7 @@ export const api = {
   put: <T>(path: string, body: unknown) =>
     request<T>(path, { method: 'PUT', body: JSON.stringify(body) }),
   delete: <T>(path: string) => request<T>(path, { method: 'DELETE' }),
+  /** 파일 업로드. Content-Type 은 브라우저가 정하게 둔다. */
+  upload: <T>(path: string, form: FormData) =>
+    request<T>(path, { method: 'POST', body: form }),
 }

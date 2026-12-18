@@ -10,6 +10,8 @@ interface AuthContextValue {
   loading: boolean
   login: (request: LoginRequest) => Promise<void>
   logout: () => Promise<void>
+  /** 서버에서 내 정보를 다시 읽어 온다. 마이페이지에서 이름을 바꾸면 헤더도 따라 바뀌게 하려는 것이다. */
+  reloadUser: () => Promise<void>
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
@@ -59,6 +61,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(await authService.login(request))
   }, [])
 
+  const reloadUser = useCallback(async () => {
+    setUser(await authService.fetchMe())
+  }, [])
+
   const logout = useCallback(async () => {
     try {
       await authService.logout()
@@ -67,7 +73,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  return <AuthContext value={{ user, loading, login, logout }}>{children}</AuthContext>
+  return (
+    <AuthContext value={{ user, loading, login, logout, reloadUser }}>{children}</AuthContext>
+  )
 }
 
 export function useAuth() {
