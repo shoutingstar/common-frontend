@@ -64,6 +64,8 @@ frontend/
 | `cmn/menu/` | 내 메뉴 조회와 메뉴 관련 타입 |
 | `cmn/health/` | 백엔드 연결 상태 |
 | `cmn/user/` | 마이페이지 (내 정보 수정, 비밀번호 변경, 프로필 사진) |
+| `cmn/schedule/` | 일정관리 달력 화면, 일정 등록·수정 모달 |
+| `cmn/holiday/` | 공휴일 타입과 API 호출 (달력·관리 화면이 함께 쓴다) |
 | `cmn/home/` | 로그인 후 첫 화면 |
 
 | 경로 | 내용 |
@@ -90,6 +92,13 @@ frontend/
 | `cmn/health/components/HealthCard.tsx` | 백엔드 연결 상태 카드 |
 | `cmn/health/services/healthService.ts` | `GET /api/health` 호출 |
 | `cmn/health/types/health.ts` | `Health` 타입 |
+| `cmn/schedule/components/SchedulePage.tsx` | 일정관리 화면 (월 달력 + 선택한 날 패널) |
+| `cmn/schedule/components/ScheduleDialog.tsx` | 일정 등록·수정 모달 |
+| `cmn/schedule/services/scheduleService.ts` | 일정 조회·등록·수정·삭제 |
+| `cmn/schedule/types/schedule.ts` | `Schedule`, `ScheduleRequest`, `SCHEDULE_SE` |
+| `cmn/schedule/utils/calendar.ts` | 달력 칸 계산과 날짜 포맷 (`toDateKey` 등) |
+| `cmn/holiday/services/holidayService.ts` | 공휴일 조회·등록·수정·삭제·동기화 |
+| `cmn/holiday/types/holiday.ts` | `Holiday`, `HolidayRequest`, `HOLIDAY_SE` |
 | `cmn/home/components/HomePage.tsx` | 로그인 후 첫 화면 |
 
 ### 횡단 요소
@@ -118,6 +127,7 @@ shadcn 이 끌어오는 공통 Hook 이 생기면 그때 횡단 요소로 그 �
 | `system/menu/components/UserAuthorityTab.tsx` | 사용자 권한 부여 |
 | `system/menu/services/systemService.ts` | 시스템 관리 API 호출 |
 | `system/menu/utils/menuTree.ts` | 메뉴 트리를 평면 목록으로 펴는 헬퍼 |
+| `system/holiday/components/HolidayManagePage.tsx` | 공휴일관리 화면 (직접 등록 + 공공데이터 동기화) |
 
 한 화면을 이루는 파일은 탭이 여러 개라도 한 기능 폴더에 같이 둔다.
 
@@ -179,6 +189,28 @@ shadcn 이 끌어오는 공통 Hook 이 생기면 그때 횡단 요소로 그 �
 - 파일 전송은 `api.upload` 를 쓴다. `FormData` 일 때 `Content-Type` 을 직접 달면 안 된다.
   브라우저가 multipart 경계까지 넣어 만들어야 하기 때문이다 (`apiClient.ts` 가 알아서 뺀다).
 - 화면에서 형식·크기를 미리 거르는 것은 사용자 편의일 뿐이다. 실제 차단은 서버가 한다.
+
+### 일정관리·공휴일 화면 규칙
+
+- 달력은 **직접 그린다.** 외부 달력 라이브러리를 넣지 않았다.
+  칸 계산은 `cmn/schedule/utils/calendar.ts` 한 곳에만 둔다.
+- **날짜는 `Date#toISOString` 으로 만들지 않는다.** UTC 로 바뀌면서 하루가 밀린다.
+  `toDateKey()` 로만 `yyyy-MM-dd` 를 만든다. 비교도 이 문자열끼리 한다.
+- **`new Date()` 를 렌더 중에 부르지 않는다.** 순수하지 않아 oxlint 가 잡는다.
+  `useState(() => ...)` 안에서 한 번만 계산한다.
+- 한 달은 늘 6 주(42 칸)로 그린다. 조회 기간도 그 42 칸 전체로 잡는다.
+  보이는 칸만큼만 받아야 달을 걸친 일정이 빠지지 않는다.
+- **`editable` 은 서버가 준 값을 그대로 쓴다.** 화면에서 권한을 다시 계산하지 않는다.
+  계산이 어긋나면 눌러 봐야 거절당하는 버튼이 생긴다.
+- 전사공용일정 선택지는 관리자가 아니면 잠근다. **잠그는 것은 편의일 뿐이고**
+  실제 차단은 서버가 한다 (화면을 건너뛰고 API 만 불러도 403).
+- 남의 개인일정은 애초에 내려오지 않는다. 화면에서 거르는 코드를 두지 않는다.
+- 일정구분·휴일구분 목록은 `/api/schedules/codes`, `/api/holidays/codes` 로 받는다.
+  코드표를 화면에 복사해 두지 않는다. 서버와 갈라지면 고칠 곳이 둘이 된다.
+- 공휴일 동기화 버튼은 `syncAvailable` 이 거짓이면 잠그고 **이유를 적어 둔다.**
+  버튼만 회색이면 사용자는 무엇이 잘못됐는지 알 수 없다.
+- 공휴일 조회는 `cmn/holiday/` 에 두고, 관리 화면만 `system/holiday/` 에 둔다.
+  달력(일반 사용자)과 관리 화면(관리자)이 같은 서비스를 쓴다. 메뉴관리와 같은 구성이다.
 
 ### UI 작성 규칙
 
