@@ -40,13 +40,11 @@ function formatDateTime(value: string | null) {
  */
 function MyPage() {
   const navigate = useNavigate()
-  const { reloadUser, logout } = useAuth()
+  const { reloadUser, logout, profileImageVersion, markProfileImageChanged } = useAuth()
 
   const [profile, setProfile] = useState<MyProfile | null>(null)
   const [loadError, setLoadError] = useState('')
 
-  // 사진이 바뀔 때마다 올려 <img> 가 새로 받게 한다.
-  const [imageVersion, setImageVersion] = useState(() => Date.now())
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [imageMsg, setImageMsg] = useState('')
   const [imageError, setImageError] = useState('')
@@ -132,7 +130,10 @@ function MyPage() {
     try {
       const updated = await userService.uploadProfileImage(file)
       setProfile(updated)
-      setImageVersion(Date.now())
+      // 사진 주소는 늘 같아서 이 값을 올려야 브라우저가 새로 받는다.
+      markProfileImageChanged()
+      // 헤더도 같은 사진을 쓰므로 인증 정보를 다시 읽어 hasProfileImage 를 맞춘다.
+      await reloadUser()
       setImageMsg('프로필 사진을 바꿨습니다.')
     } catch (error) {
       setImageError(error instanceof ApiError ? error.message : '사진을 올리지 못했습니다.')
@@ -239,7 +240,7 @@ function MyPage() {
               <div className="flex items-center gap-4">
                 {profile.hasProfileImage ? (
                   <img
-                    src={userService.profileImageUrl(imageVersion)}
+                    src={userService.profileImageUrl(profileImageVersion)}
                     alt="내 프로필 사진"
                     className="size-24 rounded-full border object-cover"
                   />

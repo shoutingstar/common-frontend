@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router'
 import { Alert, AlertDescription } from '@/cmn/components/ui/alert'
 import { Button } from '@/cmn/components/ui/button'
+import { Checkbox } from '@/cmn/components/ui/checkbox'
 import {
   Card,
   CardContent,
@@ -12,13 +13,18 @@ import {
 import { Input } from '@/cmn/components/ui/input'
 import { Label } from '@/cmn/components/ui/label'
 import { useAuth } from '@/cmn/login/hooks/useAuth'
+import { clearSavedLoginId, loadSavedLoginId, saveLoginId } from '@/cmn/login/utils/savedLoginId'
 
 /** 로그인 화면. */
 function LoginPage() {
   const { user, loading, login } = useAuth()
   const navigate = useNavigate()
 
-  const [loginId, setLoginId] = useState('')
+  // 기억해 둔 아이디가 있으면 채워 두고 체크박스도 켜 둔다.
+  // localStorage 는 렌더 중에 읽으면 안 되므로(순수하지 않다) 처음 한 번만 읽는다.
+  const [savedLoginId] = useState(loadSavedLoginId)
+  const [loginId, setLoginId] = useState(savedLoginId)
+  const [rememberId, setRememberId] = useState(savedLoginId !== '')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
@@ -31,6 +37,12 @@ function LoginPage() {
     setSubmitting(true)
     try {
       await login({ loginId: loginId.trim(), password })
+      // 로그인에 성공한 아이디만 기억한다. 오타를 기억해 두면 다음에 더 헷갈린다.
+      if (rememberId) {
+        saveLoginId(loginId)
+      } else {
+        clearSavedLoginId()
+      }
       void navigate('/', { replace: true })
     } catch (e) {
       setError(e instanceof Error ? e.message : '로그인에 실패했습니다.')
@@ -64,7 +76,7 @@ function LoginPage() {
                 autoComplete="username"
                 maxLength={50}
                 required
-                autoFocus
+                autoFocus={savedLoginId === ''}
               />
             </div>
 
@@ -79,7 +91,22 @@ function LoginPage() {
                 autoComplete="current-password"
                 maxLength={60}
                 required
+                autoFocus={savedLoginId !== ''}
               />
+            </div>
+
+            {/* 아이디만 기억한다. 비밀번호는 어떤 경우에도 브라우저에 담지 않는다. */}
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="rememberId"
+                checked={rememberId}
+                onCheckedChange={(checked) => {
+                  setRememberId(checked === true)
+                }}
+              />
+              <Label htmlFor="rememberId" className="text-sm font-normal">
+                아이디 저장
+              </Label>
             </div>
 
             {error && (

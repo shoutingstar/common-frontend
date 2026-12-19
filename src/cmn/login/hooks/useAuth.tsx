@@ -12,6 +12,13 @@ interface AuthContextValue {
   logout: () => Promise<void>
   /** 서버에서 내 정보를 다시 읽어 온다. 마이페이지에서 이름을 바꾸면 헤더도 따라 바뀌게 하려는 것이다. */
   reloadUser: () => Promise<void>
+  /**
+   * 프로필 사진 주소에 붙이는 값. 사진을 바꾸면 올라간다.
+   * 사진 주소가 늘 같아서, 이 값이 없으면 브라우저가 옛 사진을 계속 보여 준다.
+   */
+  profileImageVersion: number
+  /** 사진을 바꾼 뒤 부른다. 헤더와 마이페이지가 새 사진을 받게 한다. */
+  markProfileImageChanged: () => void
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
@@ -19,6 +26,8 @@ const AuthContext = createContext<AuthContextValue | null>(null)
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null)
   const [loading, setLoading] = useState(true)
+  // Date.now() 는 렌더 중에 부르면 안 된다(순수하지 않다). 처음 한 번만 센다.
+  const [profileImageVersion, setProfileImageVersion] = useState(() => Date.now())
 
   /**
    * 새로고침 시 세션 복구.
@@ -65,6 +74,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(await authService.fetchMe())
   }, [])
 
+  const markProfileImageChanged = useCallback(() => {
+    setProfileImageVersion(Date.now())
+  }, [])
+
   const logout = useCallback(async () => {
     try {
       await authService.logout()
@@ -74,7 +87,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   return (
-    <AuthContext value={{ user, loading, login, logout, reloadUser }}>{children}</AuthContext>
+    <AuthContext
+      value={{
+        user,
+        loading,
+        login,
+        logout,
+        reloadUser,
+        profileImageVersion,
+        markProfileImageChanged,
+      }}
+    >
+      {children}
+    </AuthContext>
   )
 }
 

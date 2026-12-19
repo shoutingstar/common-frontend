@@ -3,6 +3,7 @@ import { NavLink, Outlet, useNavigate } from 'react-router'
 import { Button } from '@/cmn/components/ui/button'
 import { useAuth } from '@/cmn/login/hooks/useAuth'
 import { fetchMyMenus } from '@/cmn/menu/services/menuService'
+import ProfileAvatar from '@/cmn/user/components/ProfileAvatar'
 import type { MenuNode } from '@/cmn/menu/types/menu'
 import { cn } from '@/cmn/utils/cn'
 
@@ -52,7 +53,7 @@ function MenuItem({ menu, depth }: { menu: MenuNode; depth: number }) {
  * 메뉴는 서버가 권한에 맞춰 걸러서 주므로 여기서 다시 거르지 않는다.
  */
 function AppLayout() {
-  const { user, logout } = useAuth()
+  const { user, logout, profileImageVersion } = useAuth()
   const navigate = useNavigate()
   const [menus, setMenus] = useState<MenuNode[]>([])
   const [menuError, setMenuError] = useState<string | null>(null)
@@ -98,13 +99,23 @@ function AppLayout() {
           {/* 이름을 누르면 마이페이지로 간다. */}
           <button
             type="button"
-            className="text-sm hover:underline"
+            className="flex items-center gap-2 rounded-full py-1 pr-2 pl-1 text-sm hover:bg-accent"
             onClick={() => void navigate('/mypage')}
+            title="마이페이지로 이동"
           >
-            <strong>{user?.userNm}</strong>
-            <span className="text-muted-foreground"> ({user?.loginId})</span>
+            <ProfileAvatar
+              userNm={user?.userNm}
+              hasProfileImage={user?.hasProfileImage ?? false}
+              version={profileImageVersion}
+              size={32}
+              className="text-sm"
+            />
+            <span>
+              <strong>{user?.userNm}</strong>
+              <span className="text-muted-foreground"> ({user?.loginId})</span>
+            </span>
             {user?.authCd && (
-              <span className="ml-2 rounded-full border px-2 py-0.5 text-xs text-muted-foreground">
+              <span className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">
                 {user.authCd}
               </span>
             )}
