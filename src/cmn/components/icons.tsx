@@ -1,7 +1,7 @@
 /**
  * shadcn 컴포넌트가 쓰는 아이콘.
  *
- * shadcn 기본값은 lucide-react 지만, 아이콘 3개 때문에 의존성을 늘리지 않으려고
+ * shadcn 기본값은 lucide-react 지만, 아이콘 몇 개 때문에 의존성을 늘리지 않으려고
  * 같은 모양(lucide 규격: 24x24 viewBox, stroke 2)으로 직접 그렸다.
  * 아이콘이 많아지면 그때 lucide-react 도입을 논의한다.
  */
@@ -47,6 +47,15 @@ export function XIcon(props: SVGProps<SVGSVGElement>) {
     <svg {...base} {...props}>
       <path d="M18 6 6 18" />
       <path d="m6 6 12 12" />
+    </svg>
+  )
+}
+
+/** 라디오 버튼의 가운데 점. radio-group 이 fill 로 칠하므로 stroke 는 끈다. */
+export function CircleIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base} stroke="none" {...props}>
+      <circle cx="12" cy="12" r="10" />
     </svg>
   )
 }

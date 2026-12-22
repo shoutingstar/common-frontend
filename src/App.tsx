@@ -12,6 +12,8 @@ import SignupPage from '@/cmn/login/components/SignupPage'
 import { AuthProvider } from '@/cmn/login/hooks/useAuth'
 import MenuManagePage from '@/system/menu/components/MenuManagePage'
 import HolidayManagePage from '@/system/holiday/components/HolidayManagePage'
+import DeptManagePage from '@/system/dept/components/DeptManagePage'
+import AccessHistPage from '@/system/accesshist/components/AccessHistPage'
 
 function App() {
   return (
@@ -31,6 +33,8 @@ function App() {
               <Route element={<AdminRoute />}>
                 <Route path="/system/menu" element={<MenuManagePage />} />
                 <Route path="/system/holiday" element={<HolidayManagePage />} />
+                <Route path="/system/dept" element={<DeptManagePage />} />
+                <Route path="/system/access-hist" element={<AccessHistPage />} />
               </Route>
             </Route>
           </Route>

@@ -6,6 +6,10 @@ export interface AuthUser {
   email: string | null
   /** 권한 코드 (ADMIN / USER). 권한이 없으면 null */
   authCd: string | null
+  /** 소속 부서 일련번호. 부서를 지정하지 않았으면 null */
+  deptId: number | null
+  /** 소속 부서명. 부서를 지정하지 않았으면 null */
+  deptNm: string | null
   /** 프로필 사진이 있는지. 사진 자체는 GET /api/users/me/profile-image 로 받는다. */
   hasProfileImage: boolean
   lastLoginDt: string | null

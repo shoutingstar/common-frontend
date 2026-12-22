@@ -66,6 +66,8 @@ frontend/
 | `cmn/user/` | 마이페이지 (내 정보 수정, 비밀번호 변경, 프로필 사진) |
 | `cmn/schedule/` | 일정관리 달력 화면, 일정 등록·수정 모달 |
 | `cmn/holiday/` | 공휴일 타입과 API 호출 (달력·관리 화면이 함께 쓴다) |
+| `cmn/dept/` | 부서 타입과 API 호출 (부서관리·사용자 권한 탭이 함께 쓴다) |
+| `cmn/accesshist/` | 접속 이력 타입·API 호출·표시 형식 |
 | `cmn/home/` | 로그인 후 첫 화면 |
 
 | 경로 | 내용 |
@@ -99,15 +101,20 @@ frontend/
 | `cmn/schedule/utils/calendar.ts` | 달력 칸 계산과 날짜 포맷 (`toDateKey` 등) |
 | `cmn/holiday/services/holidayService.ts` | 공휴일 조회·등록·수정·삭제·동기화 |
 | `cmn/holiday/types/holiday.ts` | `Holiday`, `HolidayRequest`, `HOLIDAY_SE` |
+| `cmn/dept/services/deptService.ts` | 부서 조회·등록·수정·삭제 |
+| `cmn/dept/types/dept.ts` | `Dept`, `DeptRequest`, `DEPT_NONE` |
+| `cmn/accesshist/services/accessHistService.ts` | 접속 이력 조회, 엑셀 다운로드 |
+| `cmn/accesshist/types/accessHist.ts` | `AccessHist`, `AccessHistSearch`, `LOGIN_RSLT`, `AUTH_ALL` |
+| `cmn/accesshist/utils/accessHistFormat.ts` | 일시 표시 형식, Blob 내려받기 |
 | `cmn/home/components/HomePage.tsx` | 로그인 후 첫 화면 |
 
 ### 횡단 요소
 
 | 경로 | 내용 |
 | --- | --- |
-| `cmn/components/ui/` | shadcn/ui 컴포넌트 (button, input, label, card, alert, tabs, table, select, checkbox, textarea, dialog) |
+| `cmn/components/ui/` | shadcn/ui 컴포넌트 (button, input, label, card, alert, tabs, table, select, checkbox, radio-group, textarea, dialog) |
 | `cmn/components/icons.tsx` | shadcn 이 쓰는 아이콘. lucide-react 대신 직접 그렸다 |
-| `cmn/services/apiClient.ts` | fetch 래퍼 (`api.get/post/put/delete`), `ApiError` |
+| `cmn/services/apiClient.ts` | fetch 래퍼 (`api.get/post/put/delete/upload/download`), `ApiError` |
 | `cmn/utils/cn.ts` | Tailwind 클래스 병합 (shadcn 필수) |
 | `cmn/styles/index.css` | Tailwind v4 + shadcn 테마 변수 |
 
@@ -128,6 +135,8 @@ shadcn 이 끌어오는 공통 Hook 이 생기면 그때 횡단 요소로 그 �
 | `system/menu/services/systemService.ts` | 시스템 관리 API 호출 |
 | `system/menu/utils/menuTree.ts` | 메뉴 트리를 평면 목록으로 펴는 헬퍼 |
 | `system/holiday/components/HolidayManagePage.tsx` | 공휴일관리 화면 (직접 등록 + 공공데이터 동기화) |
+| `system/dept/components/DeptManagePage.tsx` | 부서관리 화면 (등록·수정·삭제) |
+| `system/accesshist/components/AccessHistPage.tsx` | 접속이력조회 화면 (검색조건 + 그리드 + 엑셀) |
 
 한 화면을 이루는 파일은 탭이 여러 개라도 한 기능 폴더에 같이 둔다.
 
@@ -252,6 +261,29 @@ shadcn 이 끌어오는 공통 Hook 이 생기면 그때 횡단 요소로 그 �
 - 아이콘이 더 필요하면 `cmn/components/icons.tsx` 에 추가한다.
   수가 많아지면 그때 lucide-react 도입을 논의한다.
 - 경로 별칭은 `@/` → `src/` 이다 (`tsconfig.json`, `vite.config.ts`).
+
+### 접속이력·부서 화면 규칙
+
+- 접속이력조회는 `/system/access-hist`, 부서관리는 `/system/dept` 다. 둘 다 관리자 전용이다.
+- **입력 중인 검색조건과 조회에 쓴 조건을 따로 둔다** (`form` / `applied`).
+  날짜를 고치는 중간중간 목록이 흔들리지 않게 하려는 것이다. 조회 버튼을 눌러야 다시 읽는다.
+  조건을 바꾸면 쪽 번호를 1 로 되돌린다. 3쪽을 보던 중에 조건을 바꾸면 빈 화면이 나온다.
+- **그리드의 이름·권한·부서명은 접속 당시의 값이다.** 서버가 그렇게 내려 준다.
+  화면에서 사용자 목록을 다시 조인해 현재 값으로 바꾸지 않는다. 이력이 이력이 아니게 된다.
+- 값이 없는 칸은 빈칸이 아니라 `-` 로 채운다. 빈칸이면 잘린 것처럼 보인다.
+- **엑셀은 `api.download` 로 받는다.** 기존 `request()` 는 본문을 JSON 으로 읽어 엑셀에 쓸 수 없다.
+  파일명은 서버가 `Content-Disposition` 에 적어 준 것을 쓴다
+  (한글이라 `filename*=UTF-8''` 쪽에서 꺼낸다). 화면에서 파일명을 지어내지 않는다.
+  이 헤더는 CORS 가 기본으로 가리므로 서버가 `exposedHeaders` 로 열어 줘야 보인다.
+- **0 건이면 엑셀 버튼을 잠근다.** 머리글만 있는 파일을 받아 봐야 쓸모가 없다.
+- **Radix `Select` 는 빈 문자열을 값으로 쓸 수 없다.** "전체"·"지정 안 함" 같은 자리에는
+  `AUTH_ALL` / `DEPT_NONE` 상수를 쓰고, 서버에 보낼 때 빈 값이나 `null` 로 바꾼다.
+- **검색조건을 한 줄에 네 칸으로 세우지 않는다.** 좁은 화면에서 라디오 글자가 세로로 쪼개진다.
+  `md:grid-cols-2 xl:grid-cols-4` 로 두고 라디오 글자에 `whitespace-nowrap` 을 준다.
+- 소속 인원이 있는 부서는 삭제 버튼을 잠그고 `title` 로 이유를 적어 둔다.
+  **잠그는 것은 편의일 뿐이고** 실제 차단은 서버가 한다.
+- 미사용(`use_yn='N'`) 부서는 새로 고를 수 없게 하되, **이미 그 부서에 있는 사용자 줄에는 보여 준다.**
+  안 그러면 그 사람의 부서가 화면에서 사라져 무엇이 들어 있는지 알 수 없다.
 
 ### 세부 규칙
 
