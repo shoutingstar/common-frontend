@@ -14,6 +14,8 @@ import MenuManagePage from '@/system/menu/components/MenuManagePage'
 import HolidayManagePage from '@/system/holiday/components/HolidayManagePage'
 import DeptManagePage from '@/system/dept/components/DeptManagePage'
 import AccessHistPage from '@/system/accesshist/components/AccessHistPage'
+import JbpsManagePage from '@/system/jbps/components/JbpsManagePage'
+import UserAccountPage from '@/system/user/components/UserAccountPage'
 
 function App() {
   return (
@@ -35,6 +37,8 @@ function App() {
                 <Route path="/system/holiday" element={<HolidayManagePage />} />
                 <Route path="/system/dept" element={<DeptManagePage />} />
                 <Route path="/system/access-hist" element={<AccessHistPage />} />
+                <Route path="/system/jbps" element={<JbpsManagePage />} />
+                <Route path="/system/user" element={<UserAccountPage />} />
               </Route>
             </Route>
           </Route>

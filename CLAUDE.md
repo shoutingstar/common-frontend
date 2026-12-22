@@ -67,6 +67,7 @@ frontend/
 | `cmn/schedule/` | 일정관리 달력 화면, 일정 등록·수정 모달 |
 | `cmn/holiday/` | 공휴일 타입과 API 호출 (달력·관리 화면이 함께 쓴다) |
 | `cmn/dept/` | 부서 타입과 API 호출 (부서관리·사용자 권한 탭이 함께 쓴다) |
+| `cmn/jbps/` | 직위 타입과 API 호출 (직위관리·사용자계정관리가 함께 쓴다) |
 | `cmn/accesshist/` | 접속 이력 타입·API 호출·표시 형식 |
 | `cmn/home/` | 로그인 후 첫 화면 |
 
@@ -103,6 +104,8 @@ frontend/
 | `cmn/holiday/types/holiday.ts` | `Holiday`, `HolidayRequest`, `HOLIDAY_SE` |
 | `cmn/dept/services/deptService.ts` | 부서 조회·등록·수정·삭제 |
 | `cmn/dept/types/dept.ts` | `Dept`, `DeptRequest`, `DEPT_NONE` |
+| `cmn/jbps/services/jbpsService.ts` | 직위 조회·등록·수정·삭제 |
+| `cmn/jbps/types/jbps.ts` | `Jbps`, `JbpsRequest`, `JBPS_NONE` |
 | `cmn/accesshist/services/accessHistService.ts` | 접속 이력 조회, 엑셀 다운로드 |
 | `cmn/accesshist/types/accessHist.ts` | `AccessHist`, `AccessHistSearch`, `LOGIN_RSLT`, `AUTH_ALL` |
 | `cmn/accesshist/utils/accessHistFormat.ts` | 일시 표시 형식, Blob 내려받기 |
@@ -136,6 +139,11 @@ shadcn 이 끌어오는 공통 Hook 이 생기면 그때 횡단 요소로 그 �
 | `system/menu/utils/menuTree.ts` | 메뉴 트리를 평면 목록으로 펴는 헬퍼 |
 | `system/holiday/components/HolidayManagePage.tsx` | 공휴일관리 화면 (직접 등록 + 공공데이터 동기화) |
 | `system/dept/components/DeptManagePage.tsx` | 부서관리 화면 (등록·수정·삭제) |
+| `system/jbps/components/JbpsManagePage.tsx` | 직위관리 화면 (등록·수정·삭제) |
+| `system/user/components/UserAccountPage.tsx` | 사용자계정관리 화면 (검색조건 + 그리드) |
+| `system/user/components/UserAccountDialog.tsx` | 권한·직위·부서·계정상태 수정 모달 |
+| `system/user/services/userAccountService.ts` | 사용자 계정 조회·수정 API 호출 |
+| `system/user/types/userAccount.ts` | `UserAccount`, `UserAccountSearch`, `ACNT_STTS`, `SEARCH_ALL` |
 | `system/accesshist/components/AccessHistPage.tsx` | 접속이력조회 화면 (검색조건 + 그리드 + 엑셀) |
 
 한 화면을 이루는 파일은 탭이 여러 개라도 한 기능 폴더에 같이 둔다.
@@ -284,6 +292,15 @@ shadcn 이 끌어오는 공통 Hook 이 생기면 그때 횡단 요소로 그 �
   **잠그는 것은 편의일 뿐이고** 실제 차단은 서버가 한다.
 - 미사용(`use_yn='N'`) 부서는 새로 고를 수 없게 하되, **이미 그 부서에 있는 사용자 줄에는 보여 준다.**
   안 그러면 그 사람의 부서가 화면에서 사라져 무엇이 들어 있는지 알 수 없다.
+
+### 사용자계정·직위 화면 규칙
+
+- 계정상태 이름은 `/api/users/accounts/status-codes` 로 받는다. 화면에 한글명을 복사해 두지 않는다.
+- 권한·직위·부서·상태 목록을 다 받기 전에는 수정 버튼을 잠근다. 목록 없이 열면 지금 값이 빈칸으로 보인다.
+- 본인 계정은 권한과 상태 선택란을 잠그고 이유를 적는다. 실제 차단은 서버가 한다.
+- 수정 모달은 열 때마다 새로 만든다(`editing && <UserAccountDialog key=… />`).
+  그래야 앞사람 값이 남지 않고, 값을 맞추는 effect 도 필요 없다.
+- 순번은 사용자 번호가 아니라 목록에서의 차례다. 쪽을 넘겨도 이어지게 `(page - 1) * size` 를 더한다.
 
 ### 세부 규칙
 
