@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import AdminRoute from '@/cmn/login/components/AdminRoute'
 import AppLayout from '@/cmn/layout/components/AppLayout'
@@ -29,6 +30,9 @@ import UserAccountPage from '@/system/user/components/UserAccountPage'
 import WorkAuthManagePage from '@/system/workauth/components/WorkAuthManagePage'
 import WorkHistPage from '@/system/workhist/components/WorkHistPage'
 
+/** 지도 라이브러리가 커서 이 화면에 들어올 때 내려받는다. */
+const MapPage = lazy(() => import('@/cmn/map/components/MapPage'))
+
 function App() {
   return (
     <BrowserRouter>
@@ -45,6 +49,7 @@ function App() {
               {/* cmn_program.program_url 과 같은 경로여야 메뉴에서 이동한다. */}
               <Route path="/notice" element={<BbsPage key="notice" board={NOTICE} />} />
               <Route path="/schedule" element={<SchedulePage />} />
+              <Route path="/map" element={<Suspense><MapPage /></Suspense>} />
               <Route path="/board" element={<BbsPage key="board" board={FREE_BOARD} />} />
               <Route path="/inquiry" element={<InquiryPage />} />
               <Route element={<AdminRoute />}>

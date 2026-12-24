@@ -76,6 +76,7 @@ frontend/
 | `cmn/bbs/` | 게시판 화면 (공지사항과 자유게시판이 함께 쓴다) |
 | `cmn/stplat/` | 약관 동의 화면과 약관 API 호출 (회원가입, 로그인 뒤 재동의, 약관관리가 함께 쓴다) |
 | `cmn/ntcn/` | 헤더의 알림 종, 알림 타입과 API 호출 |
+| `cmn/map/` | 지도 (연속지적도 2D·3D, 필지 정보, 주소 검색, 거리·면적 재기) |
 | `cmn/home/` | 로그인 후 첫 화면 |
 
 | 경로 | 내용 |
@@ -121,6 +122,13 @@ frontend/
 | `cmn/ntcn/components/NtcnBell.tsx` | 헤더의 종 아이콘과 알림 목록. 1분마다 새 알림을 확인한다 |
 | `cmn/ntcn/services/ntcnService.ts` | 내 알림 조회, 읽음 처리 |
 | `cmn/ntcn/types/ntcn.ts` | `Ntcn`, `NtcnList` |
+| `cmn/map/components/MapPage.tsx` | 지도 화면. 검색, 2D·3D 전환, 필지 카드 |
+| `cmn/map/components/Map2d.tsx` | 2D 지도 (OpenLayers). 배경지도, 지적도, 거리·면적 재기 |
+| `cmn/map/components/Map3d.tsx` | 3D 지도 (브이월드 WebGL). `public/map3d.html` 을 iframe 으로 띄운다 |
+| `cmn/map/components/ParcelCard.tsx` | 누른 필지의 정보 |
+| `cmn/map/services/mapService.ts` | 지도 설정, 필지, 주소 검색 |
+| `cmn/map/utils/camera.ts` | 2D 에서 보던 곳과 3D 카메라 자리를 서로 바꾼다 |
+| `cmn/map/utils/cadastral.ts` | 지적도를 그리는 확대 단계, 지번과 지목 나누기 |
 | `cmn/code/hooks/useCodeNames.ts` | 선택란에 늘어놓을 공통코드 이름 |
 | `cmn/code/services/codeService.ts` | 공통코드·상세코드 조회·등록·수정·삭제, 이름 조회 |
 | `cmn/code/types/code.ts` | `Code`, `CodeDetail`, `CodeName`, `CODE_ID` |
@@ -420,6 +428,16 @@ shadcn 이 끌어오는 공통 Hook 이 생기면 그때 횡단 요소로 그 �
 - 읽음 처리는 화면에서 먼저 바꾸지 않고 서버가 돌려준 목록으로 갈아 끼운다. 늦게 온 응답은 버린다.
 - 알림에서 이동할 때는 `state: { fromNtcn: true }` 를 넘긴다. `AppLayout` 이 이것을 보고 이미 열린 화면도 새로 불러온다.
 - 갈 곳은 서버가 준 `linkUrl` 을 그대로 쓴다. 화면에서 알림 종류로 가르지 않는다.
+
+### 지도 화면 규칙
+
+- 2D 는 OpenLayers(`ol`), 3D 는 브이월드 WebGL 을 쓴다. 지도 화면은 `App.tsx` 에서 `lazy` 로 불러 다른 화면이 무거워지지 않게 한다.
+- **3D 는 `public/map3d.html` 안에서만 돈다.** 브이월드 스크립트가 `document.write` 를 써서 React 화면에서 바로 부를 수 없다.
+- 인증키는 서버가 준 값을 쓴다. 화면 코드나 `.env` 에 적지 않고, iframe 주소에도 싣지 않는다.
+- 배경지도 바꾸기와 재기는 2D 에만 있다. 브이월드 3D 는 배경을 바꿀 수 없다.
+- 3D 카메라는 `utils/camera.ts` 의 `moveCamera` 로만 옮긴다. 브이월드의 `moveTo` 는 땅 높이를 0m 로 본다.
+- 3D 에서 보던 곳은 카메라가 멈출 때마다 적어 둔다. 화면을 떠날 때는 iframe 크기가 0 이라 구할 수 없다.
+- 지적도 그림은 `/api/map/cadastral` 로 받는다. 브이월드를 직접 부르면 3D 에서 막힌다.
 
 ### 약관 화면 규칙
 

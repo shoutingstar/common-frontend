@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <title>3D 지도</title>
+    <style>
+      html, body, #map3d { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+    </style>
+  </head>
+  <body>
+    <div id="map3d"></div>
+    <!--
+      브이월드 3D 지도(WebGL 3D 지도 API 3.0)를 담는 틀. cmn/map/components/Map3d.tsx 가 iframe 으로 띄운다.
+      브이월드 스크립트는 document.write 로 나머지를 불러와서, 이미 열린 화면(React)에서는 쓸 수 없다.
+      인증키는 iframe 의 data 속성으로 받는다. 주소에 싣지 않는다.
+    -->
+    <script>
+      const { apiKey, domain } = window.frameElement?.dataset ?? {}
+      if (apiKey) {
+        const query = new URLSearchParams({ version: '3.0', apiKey, domain })
+        document.write(`<script src="https://map.vworld.kr/js/webglMapInit.js.do?${query}"><\/script>`)
+      }
+    </script>
+  </body>
+</html>
