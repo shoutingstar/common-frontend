@@ -27,23 +27,14 @@ import {
   type AccessHistSearch,
 } from '@/cmn/accesshist/types/accessHist'
 import { saveBlob } from '@/cmn/accesshist/utils/accessHistFormat'
+import { useCodeNames } from '@/cmn/code/hooks/useCodeNames'
+import { CODE_ID } from '@/cmn/code/types/code'
 import type { Authority } from '@/cmn/menu/types/menu'
 import type { DownloadedFile } from '@/cmn/services/apiClient'
 import { toDateKey } from '@/cmn/schedule/utils/calendar'
 
 /** 한 쪽에 보여 줄 건수. 서버 AccessHistSearchRequest.DEFAULT_SIZE 와 맞춘다. */
 const PAGE_SIZE = 50
-
-export interface RsltOption {
-  value: string
-  label: string
-}
-
-const RSLT_OPTIONS: RsltOption[] = [
-  { value: HIST_RSLT.ALL, label: '전체' },
-  { value: HIST_RSLT.SUCCESS, label: '성공' },
-  { value: HIST_RSLT.FAIL, label: '실패' },
-]
 
 /** 그리드 열 하나. 순번은 패널이 알아서 붙이므로 넣지 않는다. */
 export interface HistColumn<T> {
@@ -61,8 +52,8 @@ interface AccessHistPanelProps<T> {
   periodLabel: string
   /** 주지 않으면 결과 조건을 두지 않는다. */
   rsltLabel?: string
-  /** 결과 조건의 보기. 주지 않으면 전체·성공·실패다. */
-  rsltOptions?: RsltOption[]
+  /** 결과 조건의 보기로 쓸 공통코드. 주지 않으면 처리결과(성공·실패)다. */
+  rsltCodeId?: string
   columns: HistColumn<T>[]
   /** 주지 않으면 계정권한 조건을 두지 않는다. */
   authorities?: Authority[]
@@ -110,7 +101,7 @@ function AccessHistPanel<T>({
   name,
   periodLabel,
   rsltLabel,
-  rsltOptions = RSLT_OPTIONS,
+  rsltCodeId = CODE_ID.RSLT,
   columns,
   authorities,
   rowKey,
@@ -118,6 +109,8 @@ function AccessHistPanel<T>({
   downloadExcel,
   reloadKey,
 }: AccessHistPanelProps<T>) {
+  const rsltOptions = [{ dtlCd: HIST_RSLT.ALL, dtlNm: '전체' }, ...useCodeNames(rsltCodeId)]
+
   // 조건 입력란의 값과, 실제로 조회에 쓴 값을 따로 둔다.
   // 날짜를 고치는 중간중간 목록이 흔들리지 않게 하려는 것이다. 조회는 버튼을 눌러야 돈다.
   const [form, setForm] = useState<AccessHistSearch>(defaultSearch)
@@ -255,13 +248,13 @@ function AccessHistPanel<T>({
                   onValueChange={(v) => { setForm({ ...form, rslt: v }) }}
                 >
                   {rsltOptions.map((option) => (
-                    <div key={option.value} className="flex items-center gap-2">
-                      <RadioGroupItem value={option.value} id={`${name}-rslt-${option.value}`} />
+                    <div key={option.dtlCd} className="flex items-center gap-2">
+                      <RadioGroupItem value={option.dtlCd} id={`${name}-rslt-${option.dtlCd}`} />
                       <Label
-                        htmlFor={`${name}-rslt-${option.value}`}
+                        htmlFor={`${name}-rslt-${option.dtlCd}`}
                         className="font-normal whitespace-nowrap"
                       >
-                        {option.label}
+                        {option.dtlNm}
                       </Label>
                     </div>
                   ))}

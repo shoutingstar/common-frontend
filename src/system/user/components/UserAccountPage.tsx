@@ -188,7 +188,6 @@ function UserAccountPage() {
                 <SelectContent>
                   <SelectItem value={SEARCH_ALL}>전체</SelectItem>
                   {Object.entries(statusCodes)
-                    .sort(([a], [b]) => a.localeCompare(b))
                     .map(([code, name]) => (
                       <SelectItem key={code} value={code}>{name}</SelectItem>
                     ))}

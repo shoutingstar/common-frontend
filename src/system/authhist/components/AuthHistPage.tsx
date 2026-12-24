@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
-import { HIST_RSLT } from '@/cmn/accesshist/types/accessHist'
+import { CODE_ID } from '@/cmn/code/types/code'
 import { Alert, AlertDescription } from '@/cmn/components/ui/alert'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/cmn/components/ui/tabs'
 import type { Authority } from '@/cmn/menu/types/menu'
-import AccessHistPanel, { type RsltOption } from '@/system/accesshist/components/AccessHistPanel'
+import AccessHistPanel from '@/system/accesshist/components/AccessHistPanel'
 import { authChgColumns, useAplyColumns } from '@/system/authhist/components/authHistColumns'
 import UseAplyDialog from '@/system/authhist/components/UseAplyDialog'
 import {
@@ -14,13 +14,6 @@ import {
 } from '@/system/authhist/services/authHistService'
 import { APRV_RSLT, type UseAplyHist } from '@/system/authhist/types/authHist'
 import { fetchAuthorities } from '@/system/menu/services/systemService'
-
-const APRV_OPTIONS: RsltOption[] = [
-  { value: HIST_RSLT.ALL, label: '전체' },
-  { value: APRV_RSLT.WAITING, label: '대기' },
-  { value: APRV_RSLT.APPROVED, label: '승인' },
-  { value: APRV_RSLT.REJECTED, label: '반려' },
-]
 
 /**
  * 접근권한이력조회 화면 (관리자 전용). 이용신청 / 권한변경 두 탭으로 나뉜다.
@@ -71,7 +64,7 @@ function AuthHistPage() {
             name="use-aply"
             periodLabel="신청"
             rsltLabel="승인 결과"
-            rsltOptions={APRV_OPTIONS}
+            rsltCodeId={CODE_ID.APRV_RSLT}
             columns={useAplyColumns(startProcess)}
             authorities={authorities}
             rowKey={(h) => h.useAplyHistId}
@@ -100,7 +93,7 @@ function AuthHistPage() {
           hist={processing}
           onClose={() => { setProcessing(null) }}
           onProcessed={(result) => {
-            setNotice(`${result.userNm} (${result.loginId}) 신청을 ${result.aprvRsltNm}했습니다.`)
+            setNotice(`${result.userNm} (${result.loginId}) 신청을 ${result.aprvRsltCd === APRV_RSLT.REJECTED ? '반려' : '승인'}했습니다.`)
             setProcessing(null)
             setReloadKey((key) => key + 1)
           }}

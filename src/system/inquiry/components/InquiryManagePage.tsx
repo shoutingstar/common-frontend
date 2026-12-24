@@ -19,15 +19,12 @@ import {
   TableHeader,
   TableRow,
 } from '@/cmn/components/ui/table'
+import { useCodeNames } from '@/cmn/code/hooks/useCodeNames'
+import { CODE_ID } from '@/cmn/code/types/code'
 import { formatDateTime } from '@/cmn/accesshist/utils/accessHistFormat'
 import InquiryStatusBadge from '@/cmn/inquiry/components/InquiryStatusBadge'
 import { fetchInquiries, fetchInquiry } from '@/cmn/inquiry/services/inquiryService'
-import {
-  INQUIRY_STATUS,
-  type Inquiry,
-  type InquiryPageData,
-  type InquirySearch,
-} from '@/cmn/inquiry/types/inquiry'
+import type { Inquiry, InquiryPageData, InquirySearch } from '@/cmn/inquiry/types/inquiry'
 import InquiryAnswerDialog from '@/system/inquiry/components/InquiryAnswerDialog'
 
 const PAGE_SIZE = 20
@@ -39,6 +36,7 @@ const EMPTY_SEARCH: InquirySearch = { prcsSttsCd: '', keyword: '' }
 
 /** 문의관리 화면 (관리자 전용). 답변을 기다리는 문의가 먼저 나온다. */
 function InquiryManagePage() {
+  const statuses = useCodeNames(CODE_ID.INQRY_STTS)
   // 입력 중인 조건과 조회에 쓴 조건을 따로 둔다. 조회 버튼을 눌러야 다시 읽는다.
   const [search, setSearch] = useState<InquirySearch>(EMPTY_SEARCH)
   const [applied, setApplied] = useState<InquirySearch>(EMPTY_SEARCH)
@@ -129,8 +127,9 @@ function InquiryManagePage() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value={SEARCH_ALL}>전체</SelectItem>
-                  <SelectItem value={INQUIRY_STATUS.WAITING}>답변대기</SelectItem>
-                  <SelectItem value={INQUIRY_STATUS.ANSWERED}>답변완료</SelectItem>
+                  {statuses.map((status) => (
+                    <SelectItem key={status.dtlCd} value={status.dtlCd}>{status.dtlNm}</SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>

@@ -72,6 +72,7 @@ frontend/
 | `cmn/accesshist/` | 접속 이력(로그인·페이지·개인정보) 타입·API 호출·표시 형식, 페이지 접속 기록 |
 | `cmn/banner/` | 배너 타입과 API 호출, 메인화면 하단 배너 (홈·배너관리가 함께 쓴다) |
 | `cmn/inquiry/` | 문의하기 화면, 문의 타입과 API 호출 (문의관리가 함께 쓴다) |
+| `cmn/code/` | 공통코드 타입과 API 호출, 코드 이름을 읽는 훅 (여러 화면이 함께 쓴다) |
 | `cmn/home/` | 로그인 후 첫 화면 |
 
 | 경로 | 내용 |
@@ -104,6 +105,9 @@ frontend/
 | `cmn/inquiry/components/InquiryStatusBadge.tsx` | 처리상태 표시 (두 화면이 함께 쓴다) |
 | `cmn/inquiry/services/inquiryService.ts` | 내 문의와 관리자용 문의 API, 이미지 주소 |
 | `cmn/inquiry/types/inquiry.ts` | `Inquiry`, `InquiryRow`, `InquiryRequest`, `INQUIRY_STATUS` |
+| `cmn/code/hooks/useCodeNames.ts` | 선택란에 늘어놓을 공통코드 이름 |
+| `cmn/code/services/codeService.ts` | 공통코드·상세코드 조회·등록·수정·삭제, 이름 조회 |
+| `cmn/code/types/code.ts` | `Code`, `CodeDetail`, `CodeName`, `CODE_ID` |
 | `cmn/health/components/HealthCard.tsx` | 백엔드 연결 상태 카드 |
 | `cmn/health/services/healthService.ts` | `GET /api/health` 호출 |
 | `cmn/health/types/health.ts` | `Health` 타입 |
@@ -182,6 +186,8 @@ shadcn 이 끌어오는 공통 Hook 이 생기면 그때 횡단 요소로 그 �
 | `system/banner/components/BannerDialog.tsx` | 배너 등록·수정 모달 (이미지 미리보기) |
 | `system/inquiry/components/InquiryManagePage.tsx` | 문의관리 화면 (검색, 목록) |
 | `system/inquiry/components/InquiryAnswerDialog.tsx` | 문의 읽기와 답변 모달 |
+| `system/code/components/CodeManagePage.tsx` | 공통코드관리 화면 (위 공통코드, 아래 상세코드) |
+| `system/code/components/CodeDialog.tsx` | 공통코드·상세코드 등록·수정 모달 (둘이 함께 쓴다) |
 
 한 화면을 이루는 파일은 탭이 여러 개라도 한 기능 폴더에 같이 둔다.
 
@@ -375,6 +381,13 @@ shadcn 이 끌어오는 공통 Hook 이 생기면 그때 횡단 요소로 그 �
 - 고칠 수 있는지는 서버가 준 `editable` 로 가른다. 화면에서 상태를 보고 따로 계산하지 않는다.
 - 문의와 답변은 글자 그대로 보여 준다(`whitespace-pre-wrap`). HTML 로 넣지 않는다.
 - 답변할 때는 열어 본 때의 처리상태를 함께 보낸다. 409 가 오면 쓰던 답변을 지우지 않고 문구만 띄운다.
+
+### 공통코드 규칙
+
+- **선택란과 목록에 코드 이름을 직접 적지 않는다.** 목록은 서버가 준 이름을, 선택란은 `useCodeNames(CODE_ID.…)` 를 쓴다.
+  적어 두면 관리자가 이름을 바꿔도 그 화면만 옛 이름으로 남는다.
+- 판단에 쓰는 코드값은 각 기능의 `types/*.ts` 상수로 둔다. 이름으로 판단하지 않는다.
+- 코드 순서는 서버가 준 그대로 쓴다. 관리자가 정한 정렬순서다.
 
 ### 세부 규칙
 

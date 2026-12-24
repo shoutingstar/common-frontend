@@ -53,7 +53,7 @@ function AdministCodeDialog({ code, seCodes, onClose, onSaved }: AdministCodeDia
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
 
-  const seEntries = Object.entries(seCodes).sort(([a], [b]) => a.localeCompare(b))
+  const seEntries = Object.entries(seCodes)
   const fromApi = code?.srcSeCd === SRC_API
   const formReady = /^\d{10}$/.test(form.zoneCd) && form.zoneNm.trim() !== ''
 

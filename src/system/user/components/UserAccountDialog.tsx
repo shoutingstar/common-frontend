@@ -224,7 +224,6 @@ function UserAccountDialog({
               <SelectContent>
                 {Object.entries(statusCodes)
                   .filter(([code]) => !isUnapproved(code))
-                  .sort(([a], [b]) => a.localeCompare(b))
                   .map(([code, name]) => (
                     <SelectItem key={code} value={code}>{name}</SelectItem>
                   ))}

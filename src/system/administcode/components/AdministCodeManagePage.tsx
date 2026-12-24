@@ -134,7 +134,7 @@ function AdministCodeManagePage() {
   const totalCount = data?.totalCount ?? 0
   const totalPages = data?.totalPages ?? 1
   const firstNo = data ? (data.page - 1) * data.size + 1 : 1
-  const seEntries = Object.entries(options?.seCodes ?? {}).sort(([a], [b]) => a.localeCompare(b))
+  const seEntries = Object.entries(options?.seCodes ?? {})
 
   return (
     <div className="grid gap-6">

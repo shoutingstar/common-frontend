@@ -13,6 +13,7 @@ import SignupPage from '@/cmn/login/components/SignupPage'
 import { AuthProvider } from '@/cmn/login/hooks/useAuth'
 import MenuManagePage from '@/system/menu/components/MenuManagePage'
 import HolidayManagePage from '@/system/holiday/components/HolidayManagePage'
+import CodeManagePage from '@/system/code/components/CodeManagePage'
 import DeptManagePage from '@/system/dept/components/DeptManagePage'
 import AccessHistPage from '@/system/accesshist/components/AccessHistPage'
 import AdministCodeManagePage from '@/system/administcode/components/AdministCodeManagePage'
@@ -53,6 +54,7 @@ function App() {
                 <Route path="/system/administ-code" element={<AdministCodeManagePage />} />
                 <Route path="/system/banner" element={<BannerManagePage />} />
                 <Route path="/system/inquiry" element={<InquiryManagePage />} />
+                <Route path="/system/code" element={<CodeManagePage />} />
               </Route>
             </Route>
           </Route>
