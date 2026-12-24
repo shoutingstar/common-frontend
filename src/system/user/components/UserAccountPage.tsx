@@ -26,6 +26,8 @@ import type { Jbps } from '@/cmn/jbps/types/jbps'
 import { useAuth } from '@/cmn/login/hooks/useAuth'
 import type { Authority } from '@/cmn/menu/types/menu'
 import { toDateKey } from '@/cmn/schedule/utils/calendar'
+import { fetchWorkAuthList } from '@/cmn/workauth/services/workAuthService'
+import type { WorkAuth } from '@/cmn/workauth/types/workAuth'
 import { fetchAuthorities } from '@/system/menu/services/systemService'
 import UserAccountDialog from '@/system/user/components/UserAccountDialog'
 import {
@@ -35,6 +37,7 @@ import {
 import {
   ACNT_STTS,
   SEARCH_ALL,
+  isUnapproved,
   type UserAccount,
   type UserAccountPage as UserAccountPageData,
   type UserAccountSearch,
@@ -62,6 +65,7 @@ function UserAccountPage() {
   const [authorities, setAuthorities] = useState<Authority[]>([])
   const [jbpsList, setJbpsList] = useState<Jbps[]>([])
   const [depts, setDepts] = useState<Dept[]>([])
+  const [workAuths, setWorkAuths] = useState<WorkAuth[]>([])
   const [statusCodes, setStatusCodes] = useState<Record<string, string>>({})
   const [optionsReady, setOptionsReady] = useState(false)
   const [editing, setEditing] = useState<UserAccount | null>(null)
@@ -90,16 +94,23 @@ function UserAccountPage() {
   }, [load])
 
   useEffect(() => {
-    Promise.all([fetchAuthorities(), fetchJbpsList(), fetchDepts(), fetchAccountStatusCodes()])
-      .then(([nextAuthorities, nextJbpsList, nextDepts, nextStatusCodes]) => {
+    Promise.all([
+      fetchAuthorities(),
+      fetchJbpsList(),
+      fetchDepts(),
+      fetchWorkAuthList(),
+      fetchAccountStatusCodes(),
+    ])
+      .then(([nextAuthorities, nextJbpsList, nextDepts, nextWorkAuths, nextStatusCodes]) => {
         setAuthorities(nextAuthorities)
         setJbpsList(nextJbpsList)
         setDepts(nextDepts)
+        setWorkAuths(nextWorkAuths)
         setStatusCodes(nextStatusCodes)
         setOptionsReady(true)
       })
       // 선택 목록 없이 수정 창을 열면 지금 값이 빈칸으로 보인다. 그래서 수정 버튼도 잠근 채로 둔다.
-      .catch(() => { setOptionsError('권한·직위·부서 목록을 불러오지 못해 수정할 수 없습니다.') })
+      .catch(() => { setOptionsError('권한·직위·부서·업무권한 목록을 불러오지 못해 수정할 수 없습니다.') })
   }, [])
 
   const search = (next: UserAccountSearch) => {
@@ -265,7 +276,13 @@ function UserAccountPage() {
                   <Button
                     size="sm"
                     variant="outline"
-                    disabled={!optionsReady}
+                    /* 승인 전 계정은 서버가 막는다. 눌러도 되는 버튼만 보이게 미리 잠근다. */
+                    disabled={!optionsReady || isUnapproved(account.acntSttsCd)}
+                    title={
+                      isUnapproved(account.acntSttsCd)
+                        ? '접근권한이력조회에서 이용 신청을 먼저 처리하세요.'
+                        : undefined
+                    }
                     onClick={() => {
                       setNotice('')
                       setEditing(account)
@@ -308,6 +325,7 @@ function UserAccountPage() {
           authorities={authorities}
           jbpsList={jbpsList}
           depts={depts}
+          workAuths={workAuths}
           statusCodes={statusCodes}
           onClose={() => { setEditing(null) }}
           onSaved={async () => {

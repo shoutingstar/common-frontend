@@ -17,8 +17,10 @@ import {
 import { fetchDepts } from '@/cmn/dept/services/deptService'
 import { DEPT_NONE } from '@/cmn/dept/types/dept'
 import type { Dept } from '@/cmn/dept/types/dept'
+import { useAuth } from '@/cmn/login/hooks/useAuth'
 import type { AuthUser } from '@/cmn/login/types/auth'
 import type { Authority } from '@/cmn/menu/types/menu'
+import AuthorityReasonDialog from '@/system/menu/components/AuthorityReasonDialog'
 import { grantUserAuthority, setUserDept } from '@/system/menu/services/systemService'
 
 interface Props {
@@ -28,8 +30,10 @@ interface Props {
   onError: (message: string) => void
 }
 
-/** 사용자에게 권한과 소속 부서를 지정한다. 바꾸는 즉시 반영된다. */
+/** 사용자에게 권한과 소속 부서를 지정한다. 부서는 바꾸는 즉시, 권한은 사유를 적으면 반영된다. */
 function UserAuthorityTab({ users, authorities, onChanged, onError }: Props) {
+  const { user: me } = useAuth()
+  const [changing, setChanging] = useState<{ user: AuthUser; authority: Authority } | null>(null)
   const [savingUserId, setSavingUserId] = useState<number | null>(null)
   const [depts, setDepts] = useState<Dept[]>([])
 
@@ -39,7 +43,7 @@ function UserAuthorityTab({ users, authorities, onChanged, onError }: Props) {
       .catch(() => { setDepts([]) })
   }, [])
 
-  /** 권한·부서 지정을 같은 방식으로 처리한다. 둘 다 고르면 바로 저장된다. */
+  /** 권한·부서 지정을 같은 방식으로 처리한다. */
   const save = async (userId: number, action: () => Promise<unknown>, failMessage: string) => {
     setSavingUserId(userId)
     try {
@@ -65,72 +69,88 @@ function UserAuthorityTab({ users, authorities, onChanged, onError }: Props) {
   }
 
   return (
-    <div className="max-w-5xl overflow-x-auto rounded-md border">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead className="w-20">번호</TableHead>
-            <TableHead>로그인 ID</TableHead>
-            <TableHead>사용자명</TableHead>
-            <TableHead className="w-52">권한</TableHead>
-            <TableHead className="w-52">부서</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {users.map((user) => (
-            <TableRow key={user.userId}>
-              <TableCell className="text-muted-foreground">{user.userId}</TableCell>
-              <TableCell className="font-mono text-sm">{user.loginId}</TableCell>
-              <TableCell>{user.userNm}</TableCell>
-              <TableCell>
-                <Select
-                  value={user.authCd ?? ''}
-                  disabled={savingUserId === user.userId}
-                  onValueChange={(v) => {
-                    void save(user.userId, () => grantUserAuthority(user.userId, v),
-                      '권한을 바꾸지 못했습니다.')
-                  }}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="권한 없음" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {authorities.map((authority) => (
-                      <SelectItem key={authority.authCd} value={authority.authCd}>
-                        {authority.authNm} ({authority.authCd})
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </TableCell>
-              <TableCell>
-                <Select
-                  value={user.deptId === null ? DEPT_NONE : String(user.deptId)}
-                  disabled={savingUserId === user.userId}
-                  onValueChange={(v) => {
-                    void save(user.userId,
-                      () => setUserDept(user.userId, v === DEPT_NONE ? null : Number(v)),
-                      '부서를 바꾸지 못했습니다.')
-                  }}
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value={DEPT_NONE}>지정 안 함</SelectItem>
-                    {optionsFor(user).map((dept) => (
-                      <SelectItem key={dept.deptId} value={String(dept.deptId)}>
-                        {dept.deptNm}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </TableCell>
+    <>
+      <div className="max-w-5xl overflow-x-auto rounded-md border">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead className="w-20">번호</TableHead>
+              <TableHead>로그인 ID</TableHead>
+              <TableHead>사용자명</TableHead>
+              <TableHead className="w-52">권한</TableHead>
+              <TableHead className="w-52">부서</TableHead>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </div>
+          </TableHeader>
+          <TableBody>
+            {users.map((user) => (
+              <TableRow key={user.userId}>
+                <TableCell className="text-muted-foreground">{user.userId}</TableCell>
+                <TableCell className="font-mono text-sm">{user.loginId}</TableCell>
+                <TableCell>{user.userNm}</TableCell>
+                <TableCell>
+                  <Select
+                    value={user.authCd ?? ''}
+                    /* 본인의 권한은 바꿀 수 없다. 되돌려 줄 관리자가 없을 수 있다. */
+                    disabled={savingUserId === user.userId || user.userId === me?.userId}
+                    onValueChange={(v) => {
+                      const authority = authorities.find((a) => a.authCd === v)
+                      if (authority) setChanging({ user, authority })
+                    }}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="권한 없음" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {authorities.map((authority) => (
+                        <SelectItem key={authority.authCd} value={authority.authCd}>
+                          {authority.authNm} ({authority.authCd})
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </TableCell>
+                <TableCell>
+                  <Select
+                    value={user.deptId === null ? DEPT_NONE : String(user.deptId)}
+                    disabled={savingUserId === user.userId}
+                    onValueChange={(v) => {
+                      void save(user.userId,
+                        () => setUserDept(user.userId, v === DEPT_NONE ? null : Number(v)),
+                        '부서를 바꾸지 못했습니다.')
+                    }}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={DEPT_NONE}>지정 안 함</SelectItem>
+                      {optionsFor(user).map((dept) => (
+                        <SelectItem key={dept.deptId} value={String(dept.deptId)}>
+                          {dept.deptNm}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+
+      {changing && (
+        <AuthorityReasonDialog
+          description={`${changing.user.userNm} (${changing.user.loginId}) → ${changing.authority.authNm}`}
+          onClose={() => { setChanging(null) }}
+          onSubmit={(prcsRsn) => {
+            const { user, authority } = changing
+            setChanging(null)
+            void save(user.userId, () => grantUserAuthority(user.userId, authority.authCd, prcsRsn),
+              '권한을 바꾸지 못했습니다.')
+          }}
+        />
+      )}
+    </>
   )
 }
 

@@ -25,7 +25,6 @@ import {
   HIST_RSLT,
   type AccessHistPage,
   type AccessHistSearch,
-  type HistRsltValue,
 } from '@/cmn/accesshist/types/accessHist'
 import { saveBlob } from '@/cmn/accesshist/utils/accessHistFormat'
 import type { Authority } from '@/cmn/menu/types/menu'
@@ -35,7 +34,12 @@ import { toDateKey } from '@/cmn/schedule/utils/calendar'
 /** 한 쪽에 보여 줄 건수. 서버 AccessHistSearchRequest.DEFAULT_SIZE 와 맞춘다. */
 const PAGE_SIZE = 50
 
-const RSLT_OPTIONS: { value: HistRsltValue; label: string }[] = [
+export interface RsltOption {
+  value: string
+  label: string
+}
+
+const RSLT_OPTIONS: RsltOption[] = [
   { value: HIST_RSLT.ALL, label: '전체' },
   { value: HIST_RSLT.SUCCESS, label: '성공' },
   { value: HIST_RSLT.FAIL, label: '실패' },
@@ -57,12 +61,16 @@ interface AccessHistPanelProps<T> {
   periodLabel: string
   /** 주지 않으면 결과 조건을 두지 않는다. */
   rsltLabel?: string
+  /** 결과 조건의 보기. 주지 않으면 전체·성공·실패다. */
+  rsltOptions?: RsltOption[]
   columns: HistColumn<T>[]
   /** 주지 않으면 계정권한 조건을 두지 않는다. */
   authorities?: Authority[]
   rowKey: (row: T) => number
   fetchList: (search: AccessHistSearch, page: number, size: number) => Promise<AccessHistPage<T>>
   downloadExcel: (search: AccessHistSearch) => Promise<DownloadedFile>
+  /** 값이 바뀌면 지금 조건과 쪽 그대로 다시 조회한다. */
+  reloadKey?: number
 }
 
 /** 처음 열었을 때 볼 기간. 최근 한 달이다. */
@@ -95,18 +103,20 @@ function toGroups<T>(columns: HistColumn<T>[]): { group: string; span: number }[
  * 이력 탭 하나의 검색조건 + 그리드 + 쪽 넘김.
  *
  * 접속이력과 업무이력의 탭들은 열 구성과 부르는 API 만 다르고 쓰는 법은 같다. 그래서 그 둘만 받는다.
- * fetchList·downloadExcel·columns 는 컴포넌트 밖에 둔 것을 넘겨야 한다.
+ * fetchList·downloadExcel 은 컴포넌트 밖에 둔 것을 넘겨야 한다.
  * 렌더할 때마다 새로 만들어 넘기면 조회가 끝없이 되풀이된다.
  */
 function AccessHistPanel<T>({
   name,
   periodLabel,
   rsltLabel,
+  rsltOptions = RSLT_OPTIONS,
   columns,
   authorities,
   rowKey,
   fetchList,
   downloadExcel,
+  reloadKey,
 }: AccessHistPanelProps<T>) {
   // 조건 입력란의 값과, 실제로 조회에 쓴 값을 따로 둔다.
   // 날짜를 고치는 중간중간 목록이 흔들리지 않게 하려는 것이다. 조회는 버튼을 눌러야 돈다.
@@ -136,7 +146,7 @@ function AccessHistPanel<T>({
   useEffect(() => {
     const timer = setTimeout(() => { void load() })
     return () => { clearTimeout(timer) }
-  }, [load])
+  }, [load, reloadKey])
 
   const search = () => {
     // 같은 조건으로 다시 눌러도 새로 조회되도록 새 객체로 넣는다.
@@ -242,9 +252,9 @@ function AccessHistPanel<T>({
                   aria-labelledby={`${name}-rslt`}
                   className="flex h-9 items-center gap-4"
                   value={form.rslt}
-                  onValueChange={(v) => { setForm({ ...form, rslt: v as HistRsltValue }) }}
+                  onValueChange={(v) => { setForm({ ...form, rslt: v }) }}
                 >
-                  {RSLT_OPTIONS.map((option) => (
+                  {rsltOptions.map((option) => (
                     <div key={option.value} className="flex items-center gap-2">
                       <RadioGroupItem value={option.value} id={`${name}-rslt-${option.value}`} />
                       <Label
@@ -302,7 +312,7 @@ function AccessHistPanel<T>({
               {!grouped && <TableHead className="text-center whitespace-nowrap">순번</TableHead>}
               {columns.map((column, i) => (
                 <TableHead
-                  key={column.header}
+                  key={`${column.group ?? ''}-${column.header}`}
                   className={
                     column.group && columns[i + 1] && columns[i + 1].group !== column.group
                       ? 'border-r whitespace-nowrap'
@@ -336,7 +346,7 @@ function AccessHistPanel<T>({
                 </TableCell>
                 {columns.map((column) => (
                   <TableCell
-                    key={column.header}
+                    key={`${column.group ?? ''}-${column.header}`}
                     className={`whitespace-nowrap ${column.className ?? ''}`}
                   >
                     {column.render(row)}

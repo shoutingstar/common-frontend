@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Navigate, useNavigate } from 'react-router'
+import { Navigate, useLocation, useNavigate } from 'react-router'
 import { Alert, AlertDescription } from '@/cmn/components/ui/alert'
 import { Button } from '@/cmn/components/ui/button'
 import { Checkbox } from '@/cmn/components/ui/checkbox'
@@ -19,6 +19,9 @@ import { clearSavedLoginId, loadSavedLoginId, saveLoginId } from '@/cmn/login/ut
 function LoginPage() {
   const { user, loading, login } = useAuth()
   const navigate = useNavigate()
+  // 가입 신청을 마치고 넘어온 경우 SignupPage 가 알려 준다.
+  const location = useLocation()
+  const signedUp = (location.state as { signedUp?: boolean } | null)?.signedUp === true
 
   // 기억해 둔 아이디가 있으면 채워 두고 체크박스도 켜 둔다.
   // localStorage 는 렌더 중에 읽으면 안 되므로(순수하지 않다) 처음 한 번만 읽는다.
@@ -108,6 +111,14 @@ function LoginPage() {
                 아이디 저장
               </Label>
             </div>
+
+            {signedUp && !error && (
+              <Alert>
+                <AlertDescription>
+                  이용 신청을 접수했습니다. 관리자가 승인하면 로그인할 수 있습니다.
+                </AlertDescription>
+              </Alert>
+            )}
 
             {error && (
               <Alert variant="destructive" role="alert">

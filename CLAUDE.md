@@ -68,6 +68,7 @@ frontend/
 | `cmn/holiday/` | 공휴일 타입과 API 호출 (달력·관리 화면이 함께 쓴다) |
 | `cmn/dept/` | 부서 타입과 API 호출 (부서관리·사용자 권한 탭이 함께 쓴다) |
 | `cmn/jbps/` | 직위 타입과 API 호출 (직위관리·사용자계정관리가 함께 쓴다) |
+| `cmn/workauth/` | 업무권한 타입과 API 호출 (업무권한관리·사용자계정관리가 함께 쓴다) |
 | `cmn/accesshist/` | 접속 이력(로그인·페이지·개인정보) 타입·API 호출·표시 형식, 페이지 접속 기록 |
 | `cmn/home/` | 로그인 후 첫 화면 |
 
@@ -106,8 +107,10 @@ frontend/
 | `cmn/dept/types/dept.ts` | `Dept`, `DeptRequest`, `DEPT_NONE` |
 | `cmn/jbps/services/jbpsService.ts` | 직위 조회·등록·수정·삭제 |
 | `cmn/jbps/types/jbps.ts` | `Jbps`, `JbpsRequest`, `JBPS_NONE` |
+| `cmn/workauth/services/workAuthService.ts` | 업무권한 조회·등록·수정·삭제 |
+| `cmn/workauth/types/workAuth.ts` | `WorkAuth`, `WorkAuthRequest`, `WORK_AUTH_NONE` |
 | `cmn/accesshist/hooks/usePageAccessLog.ts` | 화면이 바뀔 때 페이지 접속이력을 남긴다 (`AppLayout` 에서 한 번만 부른다) |
-| `cmn/accesshist/services/accessHistService.ts` | 세 이력의 조회·엑셀 다운로드, 페이지 접속 알림. `listOf`·`excelOf` 는 업무이력도 쓴다 |
+| `cmn/accesshist/services/accessHistService.ts` | 세 이력의 조회·엑셀 다운로드, 페이지 접속 알림. `listOf`·`excelOf` 는 업무이력·접근권한이력도 쓴다 |
 | `cmn/accesshist/types/accessHist.ts` | `LoginHist`, `PageAccessHist`, `PrvcAccessHist`, `AccessHistSearch`, `HIST_RSLT`, `AUTH_ALL` |
 | `cmn/accesshist/utils/accessHistFormat.ts` | 일시 표시 형식, Blob 내려받기 |
 | `cmn/home/components/HomePage.tsx` | 로그인 후 첫 화면 |
@@ -136,23 +139,30 @@ shadcn 이 끌어오는 공통 Hook 이 생기면 그때 횡단 요소로 그 �
 | `system/menu/components/ProgramTab.tsx` | 프로그램(화면 URL) 관리 |
 | `system/menu/components/AuthorityTab.tsx` | 권한별 메뉴 매핑 |
 | `system/menu/components/UserAuthorityTab.tsx` | 사용자 권한 부여 |
+| `system/menu/components/AuthorityReasonDialog.tsx` | 권한을 바꾸기 전에 처리 사유를 묻는 모달 |
 | `system/menu/services/systemService.ts` | 시스템 관리 API 호출 |
 | `system/menu/utils/menuTree.ts` | 메뉴 트리를 평면 목록으로 펴는 헬퍼 |
 | `system/holiday/components/HolidayManagePage.tsx` | 공휴일관리 화면 (직접 등록 + 공공데이터 동기화) |
 | `system/dept/components/DeptManagePage.tsx` | 부서관리 화면 (등록·수정·삭제) |
 | `system/jbps/components/JbpsManagePage.tsx` | 직위관리 화면 (등록·수정·삭제) |
 | `system/user/components/UserAccountPage.tsx` | 사용자계정관리 화면 (검색조건 + 그리드) |
-| `system/user/components/UserAccountDialog.tsx` | 권한·직위·부서·계정상태 수정 모달 |
+| `system/user/components/UserAccountDialog.tsx` | 권한·업무권한·직위·부서·담당 업무·계정상태 수정 모달 |
 | `system/user/services/userAccountService.ts` | 사용자 계정 조회·수정 API 호출 |
-| `system/user/types/userAccount.ts` | `UserAccount`, `UserAccountSearch`, `ACNT_STTS`, `SEARCH_ALL` |
+| `system/user/types/userAccount.ts` | `UserAccount`, `UserAccountSearch`, `ACNT_STTS`, `isUnapproved`, `SEARCH_ALL` |
 | `system/accesshist/components/AccessHistPage.tsx` | 접속이력조회 화면 (탭 3개) |
-| `system/accesshist/components/AccessHistPanel.tsx` | 탭 하나의 검색조건 + 그리드 + 엑셀 + 쪽 넘김 (접속이력 세 탭, 업무이력 두 탭 공용) |
+| `system/accesshist/components/AccessHistPanel.tsx` | 탭 하나의 검색조건 + 그리드 + 엑셀 + 쪽 넘김 (접속이력 세 탭, 업무이력 두 탭, 접근권한이력 두 탭 공용) |
 | `system/accesshist/components/accessHistColumns.tsx` | 탭별 그리드 열 구성 |
 | `system/accesshist/components/PrvcTargetCell.tsx` | 처리 대상자 칸 (여러 명이면 줄여 보이고 누르면 전체 명단) |
 | `system/workhist/components/WorkHistPage.tsx` | 사용자활동이력 화면 (사용자 업무 / 관리자 업무 탭) |
 | `system/workhist/components/workHistColumns.tsx` | 탭별 그리드 열 구성 |
 | `system/workhist/services/workHistService.ts` | 업무이력 조회·엑셀 다운로드 |
 | `system/workhist/types/workHist.ts` | `UserWorkHist`, `AdminWorkHist` |
+| `system/workauth/components/WorkAuthManagePage.tsx` | 업무권한관리 화면 (등록·수정·삭제) |
+| `system/authhist/components/AuthHistPage.tsx` | 접근권한이력조회 화면 (이용신청 / 권한변경 탭) |
+| `system/authhist/components/UseAplyDialog.tsx` | 이용 신청 승인·반려 모달 |
+| `system/authhist/components/authHistColumns.tsx` | 탭별 그리드 열 구성 |
+| `system/authhist/services/authHistService.ts` | 접근권한이력 조회·엑셀 다운로드, 신청 처리 |
+| `system/authhist/types/authHist.ts` | `UseAplyHist`, `AuthChgHist`, `APRV_RSLT` |
 
 한 화면을 이루는 파일은 탭이 여러 개라도 한 기능 폴더에 같이 둔다.
 
@@ -175,6 +185,8 @@ shadcn 이 끌어오는 공통 Hook 이 생기면 그때 횡단 요소로 그 �
 ### 회원가입·계정찾기 화면 규칙
 
 - 회원가입은 두 단계다. 1단계에서 필수정보 수집·이용 동의를 받고, 동의해야 2단계 입력 화면이 열린다.
+- **가입은 이용 신청이다.** 신청 뒤에 로그인된 것처럼 보이게 하지 않는다. 로그인 화면에서 승인을 기다리라고 알린다.
+  수집하는 항목이 늘면 1단계 동의 문구도 함께 고친다.
 - 아이디 중복확인과 이메일 인증은 **끝내야 신청이 된다.** 아이디나 이메일을 고치면 그 결과는 무효가 된다.
 - 비밀번호 규칙은 `cmn/login/utils/password.ts` 에 있다.
   서버 `cmn/login/util/PasswordPolicy.java` 와 같은 기준이니 바꿀 때 둘 다 고친다.
@@ -290,6 +302,8 @@ shadcn 이 끌어오는 공통 Hook 이 생기면 그때 횡단 요소로 그 �
   서버 엑셀(`AccessHistExcelColumns`)과 차례를 맞춘다.
 - 업무이력(`/system/work-hist`)도 `AccessHistPanel` 을 쓴다. `authorities` 나 `rsltLabel` 을 주지 않으면 그 검색조건이 빠진다.
   열은 `workHistColumns.tsx` 에서만 고치고 서버 엑셀(`WorkHistExcelColumns`)과 차례를 맞춘다.
+- 접근권한이력(`/system/auth-hist`)도 `AccessHistPanel` 을 쓴다. 승인 결과처럼 보기가 다르면 `rsltOptions` 를,
+  처리한 뒤 목록을 다시 읽게 하려면 `reloadKey` 를 넘긴다. 열은 `authHistColumns.tsx` 와 서버 `AuthHistExcelColumns` 를 맞춘다.
 - **페이지 접속 기록은 경로만 보낸다.** 이름·권한·성공 여부는 서버가 정한다. 기록에 실패해도 화면을 막지 않는다.
 - **다른 사람의 개인정보를 읽는 조회는 effect 안에서 바로 부르지 않는다.** 부를 때마다 서버에 이력이 남는데
   개발 모드(StrictMode)는 effect 를 두 번 돌린다. `setTimeout` 으로 미루고 정리할 때 취소해 한 번만 나가게 한다.
@@ -313,6 +327,8 @@ shadcn 이 끌어오는 공통 Hook 이 생기면 그때 횡단 요소로 그 �
 - 계정상태 이름은 `/api/users/accounts/status-codes` 로 받는다. 화면에 한글명을 복사해 두지 않는다.
 - 권한·직위·부서·상태 목록을 다 받기 전에는 수정 버튼을 잠근다. 목록 없이 열면 지금 값이 빈칸으로 보인다.
 - 본인 계정은 권한과 상태 선택란을 잠그고 이유를 적는다. 실제 차단은 서버가 한다.
+- 권한이나 업무권한을 바꾸는 화면은 **처리 사유를 받아 함께 보낸다.** 사유가 없으면 서버가 400 을 준다.
+- 승인대기·반려 계정은 수정 버튼을 잠그고, 상태 선택란에도 두 상태를 넣지 않는다. 이용 신청 처리로만 바뀐다.
 - 수정 모달은 열 때마다 새로 만든다(`editing && <UserAccountDialog key=… />`).
   그래야 앞사람 값이 남지 않고, 값을 맞추는 effect 도 필요 없다.
 - 순번은 사용자 번호가 아니라 목록에서의 차례다. 쪽을 넘겨도 이어지게 `(page - 1) * size` 를 더한다.

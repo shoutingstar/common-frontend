@@ -6,6 +6,7 @@ import type {
   IdCheckResponse,
   LoginRequest,
   PasswordResetRequest,
+  SignupOptions,
   SignupRequest,
 } from '@/cmn/login/types/auth'
 
@@ -16,6 +17,9 @@ import type {
 export const login = (body: LoginRequest) => api.post<AuthUser>('/api/auth/login', body)
 
 export const signup = (body: SignupRequest) => api.post<AuthUser>('/api/auth/signup', body)
+
+/** 회원가입 화면에서 고를 계정권한·부서·업무권한. */
+export const fetchSignupOptions = () => api.get<SignupOptions>('/api/auth/signup-options')
 
 export const logout = () => api.post<void>('/api/auth/logout', {})
 

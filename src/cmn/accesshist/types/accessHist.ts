@@ -10,7 +10,6 @@ export const HIST_RSLT = {
   FAIL: 'F',
 } as const
 
-export type HistRsltValue = (typeof HIST_RSLT)[keyof typeof HIST_RSLT]
 
 /** 로그인 이력 한 줄. */
 export interface LoginHist {
@@ -88,8 +87,8 @@ export interface AccessHistSearch {
   toDe: string
   /** 빈 문자열이면 전체 권한 */
   authCd: string
-  /** 로그인 이력은 로그인 결과, 페이지는 접속 결과, 개인정보는 처리 결과를 가리킨다. */
-  rslt: HistRsltValue
+  /** 로그인 이력은 로그인 결과, 페이지는 접속 결과, 개인정보는 처리 결과, 이용신청은 승인 결과를 가리킨다. */
+  rslt: string
 }
 
 /**

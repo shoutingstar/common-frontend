@@ -36,6 +36,24 @@ export interface SignupRequest {
   addrDetail: string
   /** 필수정보 수집·이용 동의 */
   agree: boolean
+  deptId: number | null
+  /** 담당 업무 */
+  chrgWork: string
+  /** 신청하는 계정권한. 관리자가 승인해야 붙는다. */
+  aplyAuthCd: string
+  aplyWorkAuthId: number | null
+}
+
+/** 회원가입 화면에서 고를 목록. */
+export interface SignupOptions {
+  authorities: { authCd: string; authNm: string }[]
+  depts: SignupOption[]
+  workAuths: SignupOption[]
+}
+
+export interface SignupOption {
+  id: number
+  name: string
 }
 
 /** 이메일 인증의 목적. 서버 cmn_email_auth.purpose 와 같은 값이다. */

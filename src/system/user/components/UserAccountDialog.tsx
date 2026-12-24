@@ -8,6 +8,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/cmn/components/ui/dialog'
+import { Input } from '@/cmn/components/ui/input'
 import { Label } from '@/cmn/components/ui/label'
 import {
   Select,
@@ -21,8 +22,10 @@ import type { Dept } from '@/cmn/dept/types/dept'
 import { JBPS_NONE } from '@/cmn/jbps/types/jbps'
 import type { Jbps } from '@/cmn/jbps/types/jbps'
 import type { Authority } from '@/cmn/menu/types/menu'
+import { WORK_AUTH_NONE } from '@/cmn/workauth/types/workAuth'
+import type { WorkAuth } from '@/cmn/workauth/types/workAuth'
 import { updateUserAccount } from '@/system/user/services/userAccountService'
-import { ACNT_STTS } from '@/system/user/types/userAccount'
+import { ACNT_STTS, isUnapproved } from '@/system/user/types/userAccount'
 import type { UserAccount, UserAccountRequest } from '@/system/user/types/userAccount'
 
 interface Props {
@@ -32,19 +35,21 @@ interface Props {
   authorities: Authority[]
   jbpsList: Jbps[]
   depts: Dept[]
+  workAuths: WorkAuth[]
   /** 계정상태 코드 → 한글명 */
   statusCodes: Record<string, string>
   onClose: () => void
   onSaved: () => Promise<void>
 }
 
-/** 사용자의 권한·직위·부서·계정상태를 고치는 모달. 열 때마다 새로 만들어 쓴다. */
+/** 사용자의 권한·직위·부서·계정상태·업무권한·담당 업무를 고치는 모달. 열 때마다 새로 만들어 쓴다. */
 function UserAccountDialog({
   account,
   isSelf,
   authorities,
   jbpsList,
   depts,
+  workAuths,
   statusCodes,
   onClose,
   onSaved,
@@ -54,13 +59,21 @@ function UserAccountDialog({
     jbpsId: account.jbpsId,
     deptId: account.deptId,
     acntSttsCd: account.acntSttsCd,
+    workAuthId: account.workAuthId,
+    chrgWork: account.chrgWork ?? '',
+    prcsRsn: '',
   })
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
 
-  // 미사용 직위·부서는 새로 고를 수 없게 한다. 다만 지금 쓰고 있는 것은 보여 줘야 무엇인지 알 수 있다.
+  // 미사용 직위·부서·업무권한은 새로 고를 수 없게 한다. 다만 지금 쓰고 있는 것은 보여 줘야 무엇인지 알 수 있다.
   const jbpsOptions = jbpsList.filter((j) => j.useYn === 'Y' || j.jbpsId === account.jbpsId)
   const deptOptions = depts.filter((d) => d.useYn === 'Y' || d.deptId === account.deptId)
+  const workAuthOptions = workAuths.filter(
+    (w) => w.useYn === 'Y' || w.workAuthId === account.workAuthId,
+  )
+
+  const authChanged = form.authCd !== (account.authCd ?? '') || form.workAuthId !== account.workAuthId
 
   const blocking = account.acntSttsCd === ACNT_STTS.NORMAL && form.acntSttsCd !== ACNT_STTS.NORMAL
 
@@ -109,6 +122,42 @@ function UserAccountDialog({
           </div>
 
           <div className="grid gap-2">
+            <Label htmlFor="edit-workAuthId">업무권한</Label>
+            <Select
+              value={form.workAuthId === null ? WORK_AUTH_NONE : String(form.workAuthId)}
+              disabled={isSelf}
+              onValueChange={(v) => {
+                setForm({ ...form, workAuthId: v === WORK_AUTH_NONE ? null : Number(v) })
+              }}
+            >
+              <SelectTrigger id="edit-workAuthId" className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={WORK_AUTH_NONE}>지정 안 함</SelectItem>
+                {workAuthOptions.map((workAuth) => (
+                  <SelectItem key={workAuth.workAuthId} value={String(workAuth.workAuthId)}>
+                    {workAuth.workAuthNm}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          {authChanged && (
+            <div className="grid gap-2">
+              <Label htmlFor="edit-prcsRsn">처리 사유</Label>
+              <Input
+                id="edit-prcsRsn"
+                value={form.prcsRsn}
+                maxLength={200}
+                placeholder="권한을 바꾸는 이유. 권한변경이력에 남습니다."
+                onChange={(e) => { setForm({ ...form, prcsRsn: e.target.value }) }}
+              />
+            </div>
+          )}
+
+          <div className="grid gap-2">
             <Label htmlFor="edit-jbpsId">직위</Label>
             <Select
               value={form.jbpsId === null ? JBPS_NONE : String(form.jbpsId)}
@@ -153,6 +202,16 @@ function UserAccountDialog({
           </div>
 
           <div className="grid gap-2">
+            <Label htmlFor="edit-chrgWork">담당 업무</Label>
+            <Input
+              id="edit-chrgWork"
+              value={form.chrgWork}
+              maxLength={200}
+              onChange={(e) => { setForm({ ...form, chrgWork: e.target.value }) }}
+            />
+          </div>
+
+          <div className="grid gap-2">
             <Label htmlFor="edit-acntSttsCd">계정상태</Label>
             <Select
               value={form.acntSttsCd}
@@ -164,6 +223,7 @@ function UserAccountDialog({
               </SelectTrigger>
               <SelectContent>
                 {Object.entries(statusCodes)
+                  .filter(([code]) => !isUnapproved(code))
                   .sort(([a], [b]) => a.localeCompare(b))
                   .map(([code, name]) => (
                     <SelectItem key={code} value={code}>{name}</SelectItem>
@@ -172,7 +232,7 @@ function UserAccountDialog({
             </Select>
             {isSelf && (
               <p className="text-sm text-muted-foreground">
-                본인의 계정권한과 계정상태는 바꿀 수 없습니다.
+                본인의 권한과 계정상태는 바꿀 수 없습니다.
               </p>
             )}
             {blocking && (
@@ -189,7 +249,7 @@ function UserAccountDialog({
           <Button type="button" variant="outline" disabled={saving} onClick={onClose}>취소</Button>
           <Button
             type="button"
-            disabled={saving || form.authCd === ''}
+            disabled={saving || form.authCd === '' || (authChanged && form.prcsRsn.trim() === '')}
             onClick={() => { void submit() }}
           >
             {saving ? '저장 중…' : '저장'}

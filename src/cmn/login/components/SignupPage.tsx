@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 
 import { Alert, AlertDescription } from '@/cmn/components/ui/alert'
@@ -7,15 +7,28 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/cmn/components/ui/ca
 import { Checkbox } from '@/cmn/components/ui/checkbox'
 import { Input } from '@/cmn/components/ui/input'
 import { Label } from '@/cmn/components/ui/label'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/cmn/components/ui/select'
+import { DEPT_NONE } from '@/cmn/dept/types/dept'
+import { WORK_AUTH_NONE } from '@/cmn/workauth/types/workAuth'
 import { ApiError } from '@/cmn/services/apiClient'
 import * as authService from '@/cmn/login/services/authService'
 import { PASSWORD_DESCRIPTION, validatePassword } from '@/cmn/login/utils/password'
 import EmailVerifyField from '@/cmn/login/components/EmailVerifyField'
 import PostcodeDialog from '@/cmn/login/components/PostcodeDialog'
+import type { SignupOptions } from '@/cmn/login/types/auth'
 import type { PostcodeResult } from '@/cmn/login/utils/postcode'
 
 /** 확인 절차가 끝났는지 나타내는 상태. */
 type CheckState = 'none' | 'ok' | 'fail'
+
+/** 처음에 골라 두는 계정권한. 서버 EgovAuthorityService.DEFAULT_AUTH_CD 와 같다. */
+const DEFAULT_AUTH_CD = 'USER'
 
 function SignupPage() {
   const navigate = useNavigate()
@@ -40,10 +53,22 @@ function SignupPage() {
   const [zipCd, setZipCd] = useState('')
   const [addr, setAddr] = useState('')
   const [addrDetail, setAddrDetail] = useState('')
+  const [deptId, setDeptId] = useState(DEPT_NONE)
+  const [chrgWork, setChrgWork] = useState('')
+  const [aplyAuthCd, setAplyAuthCd] = useState(DEFAULT_AUTH_CD)
+  const [aplyWorkAuthId, setAplyWorkAuthId] = useState(WORK_AUTH_NONE)
+  const [options, setOptions] = useState<SignupOptions | null>(null)
+  const [optionsError, setOptionsError] = useState('')
   const [postcodeOpen, setPostcodeOpen] = useState(false)
 
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
+
+  useEffect(() => {
+    authService.fetchSignupOptions()
+      .then(setOptions)
+      .catch(() => { setOptionsError('부서·권한 목록을 불러오지 못했습니다. 새로고침해 주세요.') })
+  }, [])
 
   // 입력에 따라 그때그때 계산되는 값이라 상태로 들고 있지 않는다.
   const passwordError = password ? validatePassword(password) : null
@@ -86,6 +111,7 @@ function SignupPage() {
     if (password !== passwordConfirm) return setError('비밀번호와 비밀번호 확인이 다릅니다.')
     if (!emailVerified) return setError('이메일 인증을 끝내 주세요.')
     if (!zipCd || !addr) return setError('주소를 검색해 주세요.')
+    if (!chrgWork.trim()) return setError('담당 업무를 입력해 주세요.')
 
     setSubmitting(true)
     try {
@@ -101,6 +127,10 @@ function SignupPage() {
         addr,
         addrDetail: addrDetail.trim(),
         agree: agreed,
+        deptId: deptId === DEPT_NONE ? null : Number(deptId),
+        chrgWork: chrgWork.trim(),
+        aplyAuthCd,
+        aplyWorkAuthId: aplyWorkAuthId === WORK_AUTH_NONE ? null : Number(aplyWorkAuthId),
       })
       navigate('/login', { replace: true, state: { signedUp: true } })
     } catch (e) {
@@ -122,13 +152,14 @@ function SignupPage() {
               <section className="space-y-1">
                 <h3 className="font-medium">1. 수집하는 항목</h3>
                 <p className="text-muted-foreground">
-                  아이디, 비밀번호, 이름, 이메일, 휴대전화번호, 집전화번호, 주소(우편번호·주소·상세주소)
+                  아이디, 비밀번호, 이름, 이메일, 휴대전화번호, 집전화번호, 주소(우편번호·주소·상세주소),
+                  부서, 담당 업무, 접속지 IP
                 </p>
               </section>
               <section className="space-y-1">
                 <h3 className="font-medium">2. 수집·이용 목적</h3>
                 <p className="text-muted-foreground">
-                  회원 가입 의사 확인, 본인 식별과 인증, 서비스 이용에 따른 안내와 고지사항 전달
+                  회원 가입 의사 확인, 본인 식별과 인증, 이용 신청의 승인과 접근권한 관리, 서비스 이용에 따른 안내와 고지사항 전달
                 </p>
               </section>
               <section className="space-y-1">
@@ -309,6 +340,71 @@ function SignupPage() {
                 maxLength={20}
                 placeholder="02-123-4567"
               />
+            </div>
+
+            {/* 이용 신청 */}
+            <div className="space-y-2">
+              <Label htmlFor="deptId">부서 (선택)</Label>
+              <Select value={deptId} onValueChange={setDeptId}>
+                <SelectTrigger id="deptId" className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={DEPT_NONE}>선택 안 함</SelectItem>
+                  {options?.depts.map((dept) => (
+                    <SelectItem key={dept.id} value={String(dept.id)}>{dept.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="chrgWork">담당 업무</Label>
+              <Input
+                id="chrgWork"
+                value={chrgWork}
+                onChange={(event) => setChrgWork(event.target.value)}
+                maxLength={200}
+                placeholder="예: 급여 정산"
+                required
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="aplyAuthCd">신청 계정권한</Label>
+              <Select value={aplyAuthCd} onValueChange={setAplyAuthCd}>
+                <SelectTrigger id="aplyAuthCd" className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {options?.authorities.map((authority) => (
+                    <SelectItem key={authority.authCd} value={authority.authCd}>
+                      {authority.authNm}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="aplyWorkAuthId">신청 업무권한 (선택)</Label>
+              <Select value={aplyWorkAuthId} onValueChange={setAplyWorkAuthId}>
+                <SelectTrigger id="aplyWorkAuthId" className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={WORK_AUTH_NONE}>선택 안 함</SelectItem>
+                  {options?.workAuths.map((workAuth) => (
+                    <SelectItem key={workAuth.id} value={String(workAuth.id)}>
+                      {workAuth.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <p className="text-sm text-muted-foreground">
+                신청하면 관리자가 확인합니다. 승인된 뒤에 로그인할 수 있습니다.
+              </p>
+              {optionsError && <p className="text-sm text-destructive">{optionsError}</p>}
             </div>
 
             {error && (

@@ -46,8 +46,9 @@ export const saveAuthorityMenuIds = (authCd: string, menuIds: number[]) =>
 // --- 사용자 권한 ---
 export const fetchUsers = () => api.get<AuthUser[]>('/api/users')
 
-export const grantUserAuthority = (userId: number, authCd: string) =>
-  api.put<AuthUser>(`/api/users/${userId}/authority`, { authCd })
+/** 권한을 바꾼다. 사유는 권한변경이력에 남는다. */
+export const grantUserAuthority = (userId: number, authCd: string, prcsRsn: string) =>
+  api.put<AuthUser>(`/api/users/${userId}/authority`, { authCd, prcsRsn })
 
 /** 사용자의 소속 부서를 지정한다. deptId 를 null 로 보내면 부서 미지정이 된다. */
 export const setUserDept = (userId: number, deptId: number | null) =>
