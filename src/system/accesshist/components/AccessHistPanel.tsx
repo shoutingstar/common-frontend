@@ -55,9 +55,11 @@ interface AccessHistPanelProps<T> {
   name: string
   /** 검색조건 이름에 쓴다. '로그인' → '로그인 기간' */
   periodLabel: string
-  rsltLabel: string
+  /** 주지 않으면 결과 조건을 두지 않는다. */
+  rsltLabel?: string
   columns: HistColumn<T>[]
-  authorities: Authority[]
+  /** 주지 않으면 계정권한 조건을 두지 않는다. */
+  authorities?: Authority[]
   rowKey: (row: T) => number
   fetchList: (search: AccessHistSearch, page: number, size: number) => Promise<AccessHistPage<T>>
   downloadExcel: (search: AccessHistSearch) => Promise<DownloadedFile>
@@ -90,9 +92,9 @@ function toGroups<T>(columns: HistColumn<T>[]): { group: string; span: number }[
 }
 
 /**
- * 접속이력 탭 하나의 검색조건 + 그리드 + 쪽 넘김.
+ * 이력 탭 하나의 검색조건 + 그리드 + 쪽 넘김.
  *
- * 세 탭은 열 구성과 부르는 API 만 다르고 쓰는 법은 같다. 그래서 그 둘만 받는다.
+ * 접속이력과 업무이력의 탭들은 열 구성과 부르는 API 만 다르고 쓰는 법은 같다. 그래서 그 둘만 받는다.
  * fetchList·downloadExcel·columns 는 컴포넌트 밖에 둔 것을 넘겨야 한다.
  * 렌더할 때마다 새로 만들어 넘기면 조회가 끝없이 되풀이된다.
  */
@@ -123,7 +125,7 @@ function AccessHistPanel<T>({
     try {
       setData(await fetchList(applied, page, PAGE_SIZE))
     } catch (loadError) {
-      setError(loadError instanceof Error ? loadError.message : '접속 이력을 불러오지 못했습니다.')
+      setError(loadError instanceof Error ? loadError.message : '이력을 불러오지 못했습니다.')
     } finally {
       setLoading(false)
     }
@@ -155,7 +157,7 @@ function AccessHistPanel<T>({
     setError('')
     try {
       const file = await downloadExcel(applied)
-      saveBlob(file.blob, file.fileName ?? '접속이력.xlsx')
+      saveBlob(file.blob, file.fileName ?? '이력.xlsx')
     } catch (downloadError) {
       setError(
         downloadError instanceof Error ? downloadError.message : '엑셀을 내려받지 못했습니다.',
@@ -209,49 +211,53 @@ function AccessHistPanel<T>({
               />
             </div>
 
-            <div className="grid gap-2">
-              <Label htmlFor={`${name}-authCd`}>계정권한</Label>
-              <Select
-                value={form.authCd === '' ? AUTH_ALL : form.authCd}
-                onValueChange={(v) => {
-                  setForm({ ...form, authCd: v === AUTH_ALL ? '' : v })
-                }}
-              >
-                <SelectTrigger id={`${name}-authCd`}>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={AUTH_ALL}>전체</SelectItem>
-                  {authorities.map((authority) => (
-                    <SelectItem key={authority.authCd} value={authority.authCd}>
-                      {authority.authNm}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+            {authorities && (
+              <div className="grid gap-2">
+                <Label htmlFor={`${name}-authCd`}>계정권한</Label>
+                <Select
+                  value={form.authCd === '' ? AUTH_ALL : form.authCd}
+                  onValueChange={(v) => {
+                    setForm({ ...form, authCd: v === AUTH_ALL ? '' : v })
+                  }}
+                >
+                  <SelectTrigger id={`${name}-authCd`}>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={AUTH_ALL}>전체</SelectItem>
+                    {authorities.map((authority) => (
+                      <SelectItem key={authority.authCd} value={authority.authCd}>
+                        {authority.authNm}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
 
-            <div className="grid gap-2">
-              <Label id={`${name}-rslt`}>{rsltLabel}</Label>
-              <RadioGroup
-                aria-labelledby={`${name}-rslt`}
-                className="flex h-9 items-center gap-4"
-                value={form.rslt}
-                onValueChange={(v) => { setForm({ ...form, rslt: v as HistRsltValue }) }}
-              >
-                {RSLT_OPTIONS.map((option) => (
-                  <div key={option.value} className="flex items-center gap-2">
-                    <RadioGroupItem value={option.value} id={`${name}-rslt-${option.value}`} />
-                    <Label
-                      htmlFor={`${name}-rslt-${option.value}`}
-                      className="font-normal whitespace-nowrap"
-                    >
-                      {option.label}
-                    </Label>
-                  </div>
-                ))}
-              </RadioGroup>
-            </div>
+            {rsltLabel && (
+              <div className="grid gap-2">
+                <Label id={`${name}-rslt`}>{rsltLabel}</Label>
+                <RadioGroup
+                  aria-labelledby={`${name}-rslt`}
+                  className="flex h-9 items-center gap-4"
+                  value={form.rslt}
+                  onValueChange={(v) => { setForm({ ...form, rslt: v as HistRsltValue }) }}
+                >
+                  {RSLT_OPTIONS.map((option) => (
+                    <div key={option.value} className="flex items-center gap-2">
+                      <RadioGroupItem value={option.value} id={`${name}-rslt-${option.value}`} />
+                      <Label
+                        htmlFor={`${name}-rslt-${option.value}`}
+                        className="font-normal whitespace-nowrap"
+                      >
+                        {option.label}
+                      </Label>
+                    </div>
+                  ))}
+                </RadioGroup>
+              </div>
+            )}
 
             <div className="flex gap-2 md:col-span-2 xl:col-span-4">
               <Button type="submit" disabled={loading}>조회</Button>
@@ -319,7 +325,7 @@ function AccessHistPanel<T>({
             {!loading && rows.length === 0 && (
               <TableRow>
                 <TableCell colSpan={columnCount} className="text-center text-muted-foreground">
-                  조건에 맞는 접속 이력이 없습니다.
+                  조건에 맞는 이력이 없습니다.
                 </TableCell>
               </TableRow>
             )}

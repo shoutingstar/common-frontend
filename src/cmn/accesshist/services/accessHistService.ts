@@ -22,7 +22,8 @@ function toQuery(search: AccessHistSearch): URLSearchParams {
   return params
 }
 
-function listOf<T>(path: string) {
+/** 이력 한 쪽을 받는 함수를 만든다. 업무 이력도 함께 쓴다. */
+export function listOf<T>(path: string) {
   return (search: AccessHistSearch, page: number, size: number) => {
     const params = toQuery(search)
     params.set('page', String(page))
@@ -35,7 +36,7 @@ function listOf<T>(path: string) {
  * 조건에 맞는 전체를 엑셀로 받는다.
  * 화면에 보이는 쪽이 아니라 조건에 맞는 전부가 담긴다. 쪽 번호를 보내지 않는 이유다.
  */
-const excelOf = (path: string) => (search: AccessHistSearch) =>
+export const excelOf = (path: string) => (search: AccessHistSearch) =>
   api.download(`${path}/excel?${toQuery(search).toString()}`)
 
 export const fetchLoginHists = listOf<LoginHist>('/api/access-hist')

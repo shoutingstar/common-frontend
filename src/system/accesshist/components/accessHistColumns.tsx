@@ -13,8 +13,8 @@ import PrvcTargetCell from '@/system/accesshist/components/PrvcTargetCell'
  * 순번은 AccessHistPanel 이 붙인다.
  */
 
-const MONO = 'font-mono text-sm'
-const MUTED = 'text-muted-foreground'
+export const MONO = 'font-mono text-sm'
+export const MUTED = 'text-muted-foreground'
 
 /** 세 이력에 똑같이 들어 있는 접속자 정보. */
 interface Accessor {
@@ -36,7 +36,7 @@ const accessorColumns = <T extends Accessor>(group?: string): HistColumn<T>[] =>
 ]
 
 /** 실패만 붉게 보여 준다. */
-const rslt = (code: string, label: string) => (
+export const rslt = (code: string, label: string) => (
   <span className={code === HIST_RSLT.FAIL ? 'text-destructive' : undefined}>{label}</span>
 )
 

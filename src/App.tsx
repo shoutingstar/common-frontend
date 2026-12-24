@@ -16,6 +16,7 @@ import DeptManagePage from '@/system/dept/components/DeptManagePage'
 import AccessHistPage from '@/system/accesshist/components/AccessHistPage'
 import JbpsManagePage from '@/system/jbps/components/JbpsManagePage'
 import UserAccountPage from '@/system/user/components/UserAccountPage'
+import WorkHistPage from '@/system/workhist/components/WorkHistPage'
 
 function App() {
   return (
@@ -39,6 +40,7 @@ function App() {
                 <Route path="/system/access-hist" element={<AccessHistPage />} />
                 <Route path="/system/jbps" element={<JbpsManagePage />} />
                 <Route path="/system/user" element={<UserAccountPage />} />
+                <Route path="/system/work-hist" element={<WorkHistPage />} />
               </Route>
             </Route>
           </Route>

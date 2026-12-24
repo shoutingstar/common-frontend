@@ -107,7 +107,7 @@ frontend/
 | `cmn/jbps/services/jbpsService.ts` | 직위 조회·등록·수정·삭제 |
 | `cmn/jbps/types/jbps.ts` | `Jbps`, `JbpsRequest`, `JBPS_NONE` |
 | `cmn/accesshist/hooks/usePageAccessLog.ts` | 화면이 바뀔 때 페이지 접속이력을 남긴다 (`AppLayout` 에서 한 번만 부른다) |
-| `cmn/accesshist/services/accessHistService.ts` | 세 이력의 조회·엑셀 다운로드, 페이지 접속 알림 |
+| `cmn/accesshist/services/accessHistService.ts` | 세 이력의 조회·엑셀 다운로드, 페이지 접속 알림. `listOf`·`excelOf` 는 업무이력도 쓴다 |
 | `cmn/accesshist/types/accessHist.ts` | `LoginHist`, `PageAccessHist`, `PrvcAccessHist`, `AccessHistSearch`, `HIST_RSLT`, `AUTH_ALL` |
 | `cmn/accesshist/utils/accessHistFormat.ts` | 일시 표시 형식, Blob 내려받기 |
 | `cmn/home/components/HomePage.tsx` | 로그인 후 첫 화면 |
@@ -146,9 +146,13 @@ shadcn 이 끌어오는 공통 Hook 이 생기면 그때 횡단 요소로 그 �
 | `system/user/services/userAccountService.ts` | 사용자 계정 조회·수정 API 호출 |
 | `system/user/types/userAccount.ts` | `UserAccount`, `UserAccountSearch`, `ACNT_STTS`, `SEARCH_ALL` |
 | `system/accesshist/components/AccessHistPage.tsx` | 접속이력조회 화면 (탭 3개) |
-| `system/accesshist/components/AccessHistPanel.tsx` | 탭 하나의 검색조건 + 그리드 + 엑셀 + 쪽 넘김 (세 탭 공용) |
+| `system/accesshist/components/AccessHistPanel.tsx` | 탭 하나의 검색조건 + 그리드 + 엑셀 + 쪽 넘김 (접속이력 세 탭, 업무이력 두 탭 공용) |
 | `system/accesshist/components/accessHistColumns.tsx` | 탭별 그리드 열 구성 |
 | `system/accesshist/components/PrvcTargetCell.tsx` | 처리 대상자 칸 (여러 명이면 줄여 보이고 누르면 전체 명단) |
+| `system/workhist/components/WorkHistPage.tsx` | 사용자활동이력 화면 (사용자 업무 / 관리자 업무 탭) |
+| `system/workhist/components/workHistColumns.tsx` | 탭별 그리드 열 구성 |
+| `system/workhist/services/workHistService.ts` | 업무이력 조회·엑셀 다운로드 |
+| `system/workhist/types/workHist.ts` | `UserWorkHist`, `AdminWorkHist` |
 
 한 화면을 이루는 파일은 탭이 여러 개라도 한 기능 폴더에 같이 둔다.
 
@@ -284,6 +288,8 @@ shadcn 이 끌어오는 공통 Hook 이 생기면 그때 횡단 요소로 그 �
   화면에서 사용자 목록을 다시 조인해 현재 값으로 바꾸지 않는다. 이력이 이력이 아니게 된다.
 - 세 탭은 `AccessHistPanel` 하나를 함께 쓴다. 열은 `accessHistColumns.tsx` 에서만 고치고
   서버 엑셀(`AccessHistExcelColumns`)과 차례를 맞춘다.
+- 업무이력(`/system/work-hist`)도 `AccessHistPanel` 을 쓴다. `authorities` 나 `rsltLabel` 을 주지 않으면 그 검색조건이 빠진다.
+  열은 `workHistColumns.tsx` 에서만 고치고 서버 엑셀(`WorkHistExcelColumns`)과 차례를 맞춘다.
 - **페이지 접속 기록은 경로만 보낸다.** 이름·권한·성공 여부는 서버가 정한다. 기록에 실패해도 화면을 막지 않는다.
 - **다른 사람의 개인정보를 읽는 조회는 effect 안에서 바로 부르지 않는다.** 부를 때마다 서버에 이력이 남는데
   개발 모드(StrictMode)는 effect 를 두 번 돌린다. `setTimeout` 으로 미루고 정리할 때 취소해 한 번만 나가게 한다.
