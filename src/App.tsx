@@ -23,6 +23,7 @@ import BannerManagePage from '@/system/banner/components/BannerManagePage'
 import AuthHistPage from '@/system/authhist/components/AuthHistPage'
 import InquiryManagePage from '@/system/inquiry/components/InquiryManagePage'
 import JbpsManagePage from '@/system/jbps/components/JbpsManagePage'
+import AccessStatsPage from '@/system/accessstats/components/AccessStatsPage'
 import StplatManagePage from '@/system/stplat/components/StplatManagePage'
 import UserAccountPage from '@/system/user/components/UserAccountPage'
 import WorkAuthManagePage from '@/system/workauth/components/WorkAuthManagePage'
@@ -61,6 +62,7 @@ function App() {
                 <Route path="/system/inquiry" element={<InquiryManagePage />} />
                 <Route path="/system/code" element={<CodeManagePage />} />
                 <Route path="/system/stplat" element={<StplatManagePage />} />
+                <Route path="/system/access-stats" element={<AccessStatsPage />} />
               </Route>
             </Route>
           </Route>

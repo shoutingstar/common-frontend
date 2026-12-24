@@ -22,6 +22,8 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -48,6 +50,9 @@
   --border: oklch(0.92 0.004 286.32);
   --input: oklch(0.92 0.004 286.32);
   --ring: oklch(0.705 0.015 286.067);
+  /* 그래프 색. 색각이상이 있어도 구분되는 짝이다. 하나만 바꾸지 않는다. */
+  --chart-1: #257de0;
+  --chart-2: #f47230;
 }
 
 .dark {
@@ -69,6 +74,8 @@
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.552 0.016 285.938);
+  --chart-1: #338ced;
+  --chart-2: #e76624;
 }
 
 @layer base {

@@ -203,6 +203,13 @@ shadcn 이 끌어오는 공통 Hook 이 생기면 그때 횡단 요소로 그 �
 | `system/stplat/components/StplatManagePage.tsx` | 약관관리 화면 (약관 / 동의 이력 탭) |
 | `system/stplat/components/StplatDialog.tsx` | 약관 등록·새 버전·수정 모달 |
 | `system/stplat/components/StplatAgrePanel.tsx` | 동의 이력 탭 (검색, 목록) |
+| `system/accessstats/components/AccessStatsPage.tsx` | 접속통계 화면 (기간별 접속 / 화면별 이용 탭) |
+| `system/accessstats/components/AccessStatsPanel.tsx` | 탭 하나의 기간·단위 조건과 엑셀 (두 탭 공용) |
+| `system/accessstats/components/LoginStatsView.tsx` | 기간별 접속의 합계와 표 |
+| `system/accessstats/components/LoginStatsChart.tsx` | 로그인 성공·실패를 쌓은 막대그래프 |
+| `system/accessstats/components/PageStatsView.tsx` | 화면별 이용 그래프와 표 |
+| `system/accessstats/services/accessStatsService.ts` | 접속통계 조회·엑셀 다운로드 |
+| `system/accessstats/types/accessStats.ts` | `LoginStats`, `PageStatsRow`, `StatsSearch`, `StatsUnit` |
 
 한 화면을 이루는 파일은 탭이 여러 개라도 한 기능 폴더에 같이 둔다.
 
@@ -403,6 +410,14 @@ shadcn 이 끌어오는 공통 Hook 이 생기면 그때 횡단 요소로 그 �
 - `StplatGate` 는 `ProtectedRoute` 안에서 사용자마다 한 번 확인한다. 쓰던 중에는 다시 확인하지 않는다. 쓰던 글을 잃을 수 있어서다.
 - 확인하지 못했으면 화면을 열지 않고 다시 시도하게 한다. 넘어가게 하면 동의를 받지 않은 채 쓰게 된다.
 - 수정·삭제·새 버전 버튼은 서버가 준 `editable`·`latest` 로만 가른다.
+
+### 접속통계 화면 규칙
+
+- 그래프는 라이브러리 없이 HTML 로 그린다. 색은 `index.css` 의 `--chart-1`·`--chart-2` 만 쓰고, 글자에는 그래프 색을 쓰지 않는다.
+- 주황은 흰 바탕에서 대비가 낮다. 같은 숫자의 표를 그래프 아래에 늘 함께 둔다.
+- **세로축은 하나만 둔다.** 접속자 수는 횟수와 단위가 달라 막대로 그리지 않고 말풍선과 표에만 적는다.
+- 말풍선은 마우스, 터치, 방향키로 모두 볼 수 있어야 한다.
+- `AccessStatsPanel` 에 넘기는 조회 함수는 컴포넌트 밖에 둔 것을 쓴다. 렌더할 때마다 새로 만들면 조회가 되풀이된다.
 
 ### 게시판 화면 규칙
 
