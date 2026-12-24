@@ -71,6 +71,7 @@ frontend/
 | `cmn/workauth/` | 업무권한 타입과 API 호출 (업무권한관리·사용자계정관리가 함께 쓴다) |
 | `cmn/accesshist/` | 접속 이력(로그인·페이지·개인정보) 타입·API 호출·표시 형식, 페이지 접속 기록 |
 | `cmn/banner/` | 배너 타입과 API 호출, 메인화면 하단 배너 (홈·배너관리가 함께 쓴다) |
+| `cmn/inquiry/` | 문의하기 화면, 문의 타입과 API 호출 (문의관리가 함께 쓴다) |
 | `cmn/home/` | 로그인 후 첫 화면 |
 
 | 경로 | 내용 |
@@ -97,6 +98,12 @@ frontend/
 | `cmn/banner/components/BannerStrip.tsx` | 메인화면 하단 배너 (한 줄, 자동 넘김) |
 | `cmn/banner/services/bannerService.ts` | 배너 조회·등록·수정·삭제, 이미지 주소 |
 | `cmn/banner/types/banner.ts` | `MainBanner`, `Banner`, `BannerRequest` |
+| `cmn/inquiry/components/InquiryPage.tsx` | 문의하기 화면 (내 문의 목록, 상세와 답변) |
+| `cmn/inquiry/components/InquiryFormDialog.tsx` | 문의 등록·수정 모달 |
+| `cmn/inquiry/components/InquiryContent.tsx` | 문의 내용과 첨부 이미지 (두 화면이 함께 쓴다) |
+| `cmn/inquiry/components/InquiryStatusBadge.tsx` | 처리상태 표시 (두 화면이 함께 쓴다) |
+| `cmn/inquiry/services/inquiryService.ts` | 내 문의와 관리자용 문의 API, 이미지 주소 |
+| `cmn/inquiry/types/inquiry.ts` | `Inquiry`, `InquiryRow`, `InquiryRequest`, `INQUIRY_STATUS` |
 | `cmn/health/components/HealthCard.tsx` | 백엔드 연결 상태 카드 |
 | `cmn/health/services/healthService.ts` | `GET /api/health` 호출 |
 | `cmn/health/types/health.ts` | `Health` 타입 |
@@ -173,6 +180,8 @@ shadcn 이 끌어오는 공통 Hook 이 생기면 그때 횡단 요소로 그 �
 | `system/administcode/types/administCode.ts` | `AdministCode`, `AdministCodeRequest`, `ZONE_SE`, `SRC_API` |
 | `system/banner/components/BannerManagePage.tsx` | 배너관리 화면 |
 | `system/banner/components/BannerDialog.tsx` | 배너 등록·수정 모달 (이미지 미리보기) |
+| `system/inquiry/components/InquiryManagePage.tsx` | 문의관리 화면 (검색, 목록) |
+| `system/inquiry/components/InquiryAnswerDialog.tsx` | 문의 읽기와 답변 모달 |
 
 한 화면을 이루는 파일은 탭이 여러 개라도 한 기능 폴더에 같이 둔다.
 
@@ -359,6 +368,13 @@ shadcn 이 끌어오는 공통 Hook 이 생기면 그때 횡단 요소로 그 �
 - 홈 배너를 불러오지 못해도 오류를 띄우지 않고 그리지 않는다. 곁들임이 첫 화면을 가리면 안 된다.
 - 값과 파일을 함께 보낼 때는 `api.upload(path, form, 'PUT')` 처럼 메서드를 넘긴다.
 - `AppLayout` 의 `main` 은 세로 flex 다. 화면 바깥 틀에 `mx-auto` 를 쓰면 `w-full` 도 함께 단다. 빼면 폭이 줄어든다.
+
+### 문의 화면 규칙
+
+- 문의하기는 `/api/inquiries`, 문의관리는 `/api/inquiries/manage` 만 부른다. 이미지 주소도 둘로 나뉜다.
+- 고칠 수 있는지는 서버가 준 `editable` 로 가른다. 화면에서 상태를 보고 따로 계산하지 않는다.
+- 문의와 답변은 글자 그대로 보여 준다(`whitespace-pre-wrap`). HTML 로 넣지 않는다.
+- 답변할 때는 열어 본 때의 처리상태를 함께 보낸다. 409 가 오면 쓰던 답변을 지우지 않고 문구만 띄운다.
 
 ### 세부 규칙
 

@@ -7,6 +7,7 @@ import LoginPage from '@/cmn/login/components/LoginPage'
 import ResetPasswordPage from '@/cmn/login/components/ResetPasswordPage'
 import ProtectedRoute from '@/cmn/login/components/ProtectedRoute'
 import MyPage from '@/cmn/user/components/MyPage'
+import InquiryPage from '@/cmn/inquiry/components/InquiryPage'
 import SchedulePage from '@/cmn/schedule/components/SchedulePage'
 import SignupPage from '@/cmn/login/components/SignupPage'
 import { AuthProvider } from '@/cmn/login/hooks/useAuth'
@@ -17,6 +18,7 @@ import AccessHistPage from '@/system/accesshist/components/AccessHistPage'
 import AdministCodeManagePage from '@/system/administcode/components/AdministCodeManagePage'
 import BannerManagePage from '@/system/banner/components/BannerManagePage'
 import AuthHistPage from '@/system/authhist/components/AuthHistPage'
+import InquiryManagePage from '@/system/inquiry/components/InquiryManagePage'
 import JbpsManagePage from '@/system/jbps/components/JbpsManagePage'
 import UserAccountPage from '@/system/user/components/UserAccountPage'
 import WorkAuthManagePage from '@/system/workauth/components/WorkAuthManagePage'
@@ -37,6 +39,7 @@ function App() {
               <Route path="/mypage" element={<MyPage />} />
               {/* cmn_program.program_url 과 같은 경로여야 메뉴에서 이동한다. */}
               <Route path="/schedule" element={<SchedulePage />} />
+              <Route path="/inquiry" element={<InquiryPage />} />
               <Route element={<AdminRoute />}>
                 <Route path="/system/menu" element={<MenuManagePage />} />
                 <Route path="/system/holiday" element={<HolidayManagePage />} />
@@ -49,6 +52,7 @@ function App() {
                 <Route path="/system/auth-hist" element={<AuthHistPage />} />
                 <Route path="/system/administ-code" element={<AdministCodeManagePage />} />
                 <Route path="/system/banner" element={<BannerManagePage />} />
+                <Route path="/system/inquiry" element={<InquiryManagePage />} />
               </Route>
             </Route>
           </Route>
