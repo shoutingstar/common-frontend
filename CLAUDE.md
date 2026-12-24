@@ -75,6 +75,7 @@ frontend/
 | `cmn/code/` | 공통코드 타입과 API 호출, 코드 이름을 읽는 훅 (여러 화면이 함께 쓴다) |
 | `cmn/bbs/` | 게시판 화면 (공지사항과 자유게시판이 함께 쓴다) |
 | `cmn/stplat/` | 약관 동의 화면과 약관 API 호출 (회원가입, 로그인 뒤 재동의, 약관관리가 함께 쓴다) |
+| `cmn/ntcn/` | 헤더의 알림 종, 알림 타입과 API 호출 |
 | `cmn/home/` | 로그인 후 첫 화면 |
 
 | 경로 | 내용 |
@@ -117,6 +118,9 @@ frontend/
 | `cmn/stplat/components/StplatGate.tsx` | 동의할 필수 약관이 있으면 화면 대신 동의를 받는다 |
 | `cmn/stplat/services/stplatService.ts` | 약관 조회·동의·관리, 동의 이력 조회 |
 | `cmn/stplat/types/stplat.ts` | `StplatContent`, `StplatRow`, `StplatAgre` |
+| `cmn/ntcn/components/NtcnBell.tsx` | 헤더의 종 아이콘과 알림 목록. 1분마다 새 알림을 확인한다 |
+| `cmn/ntcn/services/ntcnService.ts` | 내 알림 조회, 읽음 처리 |
+| `cmn/ntcn/types/ntcn.ts` | `Ntcn`, `NtcnList` |
 | `cmn/code/hooks/useCodeNames.ts` | 선택란에 늘어놓을 공통코드 이름 |
 | `cmn/code/services/codeService.ts` | 공통코드·상세코드 조회·등록·수정·삭제, 이름 조회 |
 | `cmn/code/types/code.ts` | `Code`, `CodeDetail`, `CodeName`, `CODE_ID` |
@@ -146,7 +150,7 @@ frontend/
 
 | 경로 | 내용 |
 | --- | --- |
-| `cmn/components/ui/` | shadcn/ui 컴포넌트 (button, input, label, card, alert, tabs, table, select, checkbox, radio-group, textarea, dialog) |
+| `cmn/components/ui/` | shadcn/ui 컴포넌트 (button, input, label, card, alert, tabs, table, select, checkbox, radio-group, textarea, dialog, popover) |
 | `cmn/components/icons.tsx` | shadcn 이 쓰는 아이콘. lucide-react 대신 직접 그렸다 |
 | `cmn/services/apiClient.ts` | fetch 래퍼 (`api.get/post/put/delete/upload/download`), `ApiError` |
 | `cmn/utils/cn.ts` | Tailwind 클래스 병합 (shadcn 필수) |
@@ -403,6 +407,12 @@ shadcn 이 끌어오는 공통 Hook 이 생기면 그때 횡단 요소로 그 �
 - 고칠 수 있는지는 서버가 준 `editable` 로 가른다. 화면에서 상태를 보고 따로 계산하지 않는다.
 - 문의와 답변은 글자 그대로 보여 준다(`whitespace-pre-wrap`). HTML 로 넣지 않는다.
 - 답변할 때는 열어 본 때의 처리상태를 함께 보낸다. 409 가 오면 쓰던 답변을 지우지 않고 문구만 띄운다.
+
+### 알림 규칙
+
+- 읽음 처리는 화면에서 먼저 바꾸지 않고 서버가 돌려준 목록으로 갈아 끼운다. 늦게 온 응답은 버린다.
+- 알림에서 이동할 때는 `state: { fromNtcn: true }` 를 넘긴다. `AppLayout` 이 이것을 보고 이미 열린 화면도 새로 불러온다.
+- 갈 곳은 서버가 준 `linkUrl` 을 그대로 쓴다. 화면에서 알림 종류로 가르지 않는다.
 
 ### 약관 화면 규칙
 

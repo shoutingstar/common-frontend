@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
-import { NavLink, Outlet, useNavigate } from 'react-router'
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { Button } from '@/cmn/components/ui/button'
 import { usePageAccessLog } from '@/cmn/accesshist/hooks/usePageAccessLog'
 import { useAuth } from '@/cmn/login/hooks/useAuth'
 import { fetchMyMenus } from '@/cmn/menu/services/menuService'
 import ProfileAvatar from '@/cmn/user/components/ProfileAvatar'
+import NtcnBell from '@/cmn/ntcn/components/NtcnBell'
 import type { MenuNode } from '@/cmn/menu/types/menu'
 import { cn } from '@/cmn/utils/cn'
 
@@ -57,6 +58,8 @@ function AppLayout() {
   const { user, logout, profileImageVersion } = useAuth()
   usePageAccessLog()
   const navigate = useNavigate()
+  const location = useLocation()
+  const fromNtcn = (location.state as { fromNtcn?: boolean } | null)?.fromNtcn === true
   const [menus, setMenus] = useState<MenuNode[]>([])
   const [menuError, setMenuError] = useState<string | null>(null)
 
@@ -98,6 +101,7 @@ function AppLayout() {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex items-center justify-end gap-3 border-b px-6 py-3">
+          <NtcnBell />
           {/* 이름을 누르면 마이페이지로 간다. */}
           <button
             type="button"
@@ -128,7 +132,8 @@ function AppLayout() {
         </header>
 
         <main className="flex min-w-0 flex-1 flex-col px-6 py-6">
-          <Outlet />
+          {/* 알림을 눌러 왔으면 이미 열려 있던 화면이라도 새로 불러온다. */}
+          <Outlet key={fromNtcn ? location.key : undefined} />
         </main>
       </div>
     </div>
