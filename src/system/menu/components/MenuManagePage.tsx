@@ -46,8 +46,11 @@ function MenuManagePage() {
     }
   }, [])
 
+  // 부를 때마다 서버에 개인정보 접속이력이 한 줄씩 남는다. 개발 모드(StrictMode)는 effect 를
+  // 두 번 돌리므로, 한 박자 미뤄 두고 정리될 때 취소해서 실제 조회는 한 번만 나가게 한다.
   useEffect(() => {
-    void reload()
+    const timer = setTimeout(() => { void reload() })
+    return () => { clearTimeout(timer) }
   }, [reload])
 
   const showError = useCallback((message: string) => { setError(message) }, [])

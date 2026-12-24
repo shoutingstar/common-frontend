@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router'
 import { Button } from '@/cmn/components/ui/button'
+import { usePageAccessLog } from '@/cmn/accesshist/hooks/usePageAccessLog'
 import { useAuth } from '@/cmn/login/hooks/useAuth'
 import { fetchMyMenus } from '@/cmn/menu/services/menuService'
 import ProfileAvatar from '@/cmn/user/components/ProfileAvatar'
@@ -54,6 +55,7 @@ function MenuItem({ menu, depth }: { menu: MenuNode; depth: number }) {
  */
 function AppLayout() {
   const { user, logout, profileImageVersion } = useAuth()
+  usePageAccessLog()
   const navigate = useNavigate()
   const [menus, setMenus] = useState<MenuNode[]>([])
   const [menuError, setMenuError] = useState<string | null>(null)
