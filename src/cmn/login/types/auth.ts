@@ -34,8 +34,8 @@ export interface SignupRequest {
   zipCd: string
   addr: string
   addrDetail: string
-  /** 필수정보 수집·이용 동의 */
-  agree: boolean
+  /** 동의한 약관 번호 */
+  agreedStplatIds: number[]
   deptId: number | null
   /** 담당 업무 */
   chrgWork: string

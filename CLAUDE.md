@@ -74,17 +74,18 @@ frontend/
 | `cmn/inquiry/` | 문의하기 화면, 문의 타입과 API 호출 (문의관리가 함께 쓴다) |
 | `cmn/code/` | 공통코드 타입과 API 호출, 코드 이름을 읽는 훅 (여러 화면이 함께 쓴다) |
 | `cmn/bbs/` | 게시판 화면 (공지사항과 자유게시판이 함께 쓴다) |
+| `cmn/stplat/` | 약관 동의 화면과 약관 API 호출 (회원가입, 로그인 뒤 재동의, 약관관리가 함께 쓴다) |
 | `cmn/home/` | 로그인 후 첫 화면 |
 
 | 경로 | 내용 |
 | --- | --- |
 | `cmn/login/components/LoginPage.tsx` | 로그인 화면 |
-| `cmn/login/components/SignupPage.tsx` | 회원가입 화면 (1단계 동의 → 2단계 입력) |
+| `cmn/login/components/SignupPage.tsx` | 회원가입 화면 (1단계 약관 동의 → 2단계 입력) |
 | `cmn/login/components/FindIdPage.tsx` | 아이디 찾기 화면 |
 | `cmn/login/components/ResetPasswordPage.tsx` | 비밀번호 재설정 화면 |
 | `cmn/login/components/EmailVerifyField.tsx` | 이메일 + 인증코드 입력 묶음 (세 화면 공용) |
 | `cmn/login/components/PostcodeDialog.tsx` | 주소 검색 모달 |
-| `cmn/login/components/ProtectedRoute.tsx` | 미인증 접근 차단 |
+| `cmn/login/components/ProtectedRoute.tsx` | 미인증 접근 차단, 약관 동의 확인(`StplatGate`) |
 | `cmn/login/components/AdminRoute.tsx` | 관리자 아닌 사용자의 관리 화면 접근 차단 |
 | `cmn/login/hooks/useAuth.tsx` | `AuthProvider` / `useAuth` (세션 상태, 권한 코드 포함) |
 | `cmn/login/services/authService.ts` | 로그인·로그아웃·회원가입·아이디 찾기·비밀번호 재설정·토큰 재발급 |
@@ -112,6 +113,10 @@ frontend/
 | `cmn/bbs/services/bbsService.ts` | 게시글 조회·등록·수정·삭제, 첨부파일 내려받기 |
 | `cmn/bbs/types/bbs.ts` | `Bbs`, `BbsRow`, 게시판 설정(`NOTICE`, `FREE_BOARD`), 첨부 기준 |
 | `cmn/bbs/utils/fileSize.ts` | 파일 크기 표시 |
+| `cmn/stplat/components/StplatAgreeForm.tsx` | 약관 내용과 동의 체크 (회원가입과 재동의가 함께 쓴다) |
+| `cmn/stplat/components/StplatGate.tsx` | 동의할 필수 약관이 있으면 화면 대신 동의를 받는다 |
+| `cmn/stplat/services/stplatService.ts` | 약관 조회·동의·관리, 동의 이력 조회 |
+| `cmn/stplat/types/stplat.ts` | `StplatContent`, `StplatRow`, `StplatAgre` |
 | `cmn/code/hooks/useCodeNames.ts` | 선택란에 늘어놓을 공통코드 이름 |
 | `cmn/code/services/codeService.ts` | 공통코드·상세코드 조회·등록·수정·삭제, 이름 조회 |
 | `cmn/code/types/code.ts` | `Code`, `CodeDetail`, `CodeName`, `CODE_ID` |
@@ -195,6 +200,9 @@ shadcn 이 끌어오는 공통 Hook 이 생기면 그때 횡단 요소로 그 �
 | `system/inquiry/components/InquiryAnswerDialog.tsx` | 문의 읽기와 답변 모달 |
 | `system/code/components/CodeManagePage.tsx` | 공통코드관리 화면 (위 공통코드, 아래 상세코드) |
 | `system/code/components/CodeDialog.tsx` | 공통코드·상세코드 등록·수정 모달 (둘이 함께 쓴다) |
+| `system/stplat/components/StplatManagePage.tsx` | 약관관리 화면 (약관 / 동의 이력 탭) |
+| `system/stplat/components/StplatDialog.tsx` | 약관 등록·새 버전·수정 모달 |
+| `system/stplat/components/StplatAgrePanel.tsx` | 동의 이력 탭 (검색, 목록) |
 
 한 화면을 이루는 파일은 탭이 여러 개라도 한 기능 폴더에 같이 둔다.
 
@@ -216,9 +224,9 @@ shadcn 이 끌어오는 공통 Hook 이 생기면 그때 횡단 요소로 그 �
 
 ### 회원가입·계정찾기 화면 규칙
 
-- 회원가입은 두 단계다. 1단계에서 필수정보 수집·이용 동의를 받고, 동의해야 2단계 입력 화면이 열린다.
+- 회원가입은 두 단계다. 1단계에서 약관 동의를 받고, 필수 약관에 모두 동의해야 2단계 입력 화면이 열린다.
+  약관 문구를 화면에 적지 않는다. 수집하는 항목이 늘면 약관관리에서 새 버전을 등록한다.
 - **가입은 이용 신청이다.** 신청 뒤에 로그인된 것처럼 보이게 하지 않는다. 로그인 화면에서 승인을 기다리라고 알린다.
-  수집하는 항목이 늘면 1단계 동의 문구도 함께 고친다.
 - 아이디 중복확인과 이메일 인증은 **끝내야 신청이 된다.** 아이디나 이메일을 고치면 그 결과는 무효가 된다.
 - 비밀번호 규칙은 `cmn/login/utils/password.ts` 에 있다.
   서버 `cmn/login/util/PasswordPolicy.java` 와 같은 기준이니 바꿀 때 둘 다 고친다.
@@ -388,6 +396,13 @@ shadcn 이 끌어오는 공통 Hook 이 생기면 그때 횡단 요소로 그 �
 - 고칠 수 있는지는 서버가 준 `editable` 로 가른다. 화면에서 상태를 보고 따로 계산하지 않는다.
 - 문의와 답변은 글자 그대로 보여 준다(`whitespace-pre-wrap`). HTML 로 넣지 않는다.
 - 답변할 때는 열어 본 때의 처리상태를 함께 보낸다. 409 가 오면 쓰던 답변을 지우지 않고 문구만 띄운다.
+
+### 약관 화면 규칙
+
+- 동의를 받는 부분은 `StplatAgreeForm` 하나만 쓴다. 약관 내용은 글자 그대로 보여 준다. HTML 로 넣지 않는다.
+- `StplatGate` 는 `ProtectedRoute` 안에서 사용자마다 한 번 확인한다. 쓰던 중에는 다시 확인하지 않는다. 쓰던 글을 잃을 수 있어서다.
+- 확인하지 못했으면 화면을 열지 않고 다시 시도하게 한다. 넘어가게 하면 동의를 받지 않은 채 쓰게 된다.
+- 수정·삭제·새 버전 버튼은 서버가 준 `editable`·`latest` 로만 가른다.
 
 ### 게시판 화면 규칙
 

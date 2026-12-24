@@ -4,7 +4,6 @@ import { useNavigate } from 'react-router'
 import { Alert, AlertDescription } from '@/cmn/components/ui/alert'
 import { Button } from '@/cmn/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/cmn/components/ui/card'
-import { Checkbox } from '@/cmn/components/ui/checkbox'
 import { Input } from '@/cmn/components/ui/input'
 import { Label } from '@/cmn/components/ui/label'
 import {
@@ -21,6 +20,9 @@ import * as authService from '@/cmn/login/services/authService'
 import { PASSWORD_DESCRIPTION, validatePassword } from '@/cmn/login/utils/password'
 import EmailVerifyField from '@/cmn/login/components/EmailVerifyField'
 import PostcodeDialog from '@/cmn/login/components/PostcodeDialog'
+import StplatAgreeForm from '@/cmn/stplat/components/StplatAgreeForm'
+import { fetchCurrentStplats } from '@/cmn/stplat/services/stplatService'
+import type { StplatContent } from '@/cmn/stplat/types/stplat'
 import type { SignupOptions } from '@/cmn/login/types/auth'
 import type { PostcodeResult } from '@/cmn/login/utils/postcode'
 
@@ -33,9 +35,10 @@ const DEFAULT_AUTH_CD = 'USER'
 function SignupPage() {
   const navigate = useNavigate()
 
-  // 1단계: 동의, 2단계: 입력
-  const [agreed, setAgreed] = useState(false)
-  const [step, setStep] = useState<'agree' | 'form'>('agree')
+  // 1단계: 약관 동의, 2단계: 입력. 동의하기 전에는 agreedIds 가 null 이다.
+  const [stplats, setStplats] = useState<StplatContent[] | null>(null)
+  const [stplatError, setStplatError] = useState('')
+  const [agreedIds, setAgreedIds] = useState<number[] | null>(null)
 
   const [loginId, setLoginId] = useState('')
   const [idCheck, setIdCheck] = useState<CheckState>('none')
@@ -65,6 +68,13 @@ function SignupPage() {
   const [submitting, setSubmitting] = useState(false)
 
   useEffect(() => {
+    fetchCurrentStplats()
+      .then((current) => {
+        setStplats(current)
+        // 받을 약관이 없으면 바로 입력으로 간다.
+        if (current.length === 0) setAgreedIds([])
+      })
+      .catch(() => { setStplatError('약관을 불러오지 못했습니다. 새로고침해 주세요.') })
     authService.fetchSignupOptions()
       .then(setOptions)
       .catch(() => { setOptionsError('부서·권한 목록을 불러오지 못했습니다. 새로고침해 주세요.') })
@@ -126,7 +136,7 @@ function SignupPage() {
         zipCd,
         addr,
         addrDetail: addrDetail.trim(),
-        agree: agreed,
+        agreedStplatIds: agreedIds ?? [],
         deptId: deptId === DEPT_NONE ? null : Number(deptId),
         chrgWork: chrgWork.trim(),
         aplyAuthCd,
@@ -139,64 +149,32 @@ function SignupPage() {
     }
   }
 
-  // --- 1단계: 필수정보 수집·이용 동의 ---------------------------------------
-  if (step === 'agree') {
+  // --- 1단계: 약관 동의 -----------------------------------------------------
+  if (agreedIds === null) {
     return (
       <div className="flex min-h-svh items-center justify-center bg-muted/40 p-4">
         <Card className="w-full max-w-2xl">
           <CardHeader>
-            <CardTitle>필수정보 수집·이용 동의</CardTitle>
+            <CardTitle>약관 동의</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="max-h-72 space-y-4 overflow-y-auto rounded-md border bg-background p-4 text-sm">
-              <section className="space-y-1">
-                <h3 className="font-medium">1. 수집하는 항목</h3>
-                <p className="text-muted-foreground">
-                  아이디, 비밀번호, 이름, 이메일, 휴대전화번호, 집전화번호, 주소(우편번호·주소·상세주소),
-                  부서, 담당 업무, 접속지 IP
-                </p>
-              </section>
-              <section className="space-y-1">
-                <h3 className="font-medium">2. 수집·이용 목적</h3>
-                <p className="text-muted-foreground">
-                  회원 가입 의사 확인, 본인 식별과 인증, 이용 신청의 승인과 접근권한 관리, 서비스 이용에 따른 안내와 고지사항 전달
-                </p>
-              </section>
-              <section className="space-y-1">
-                <h3 className="font-medium">3. 보유·이용 기간</h3>
-                <p className="text-muted-foreground">
-                  회원 탈퇴 시까지 보유하며, 탈퇴하면 지체 없이 파기합니다. 다만 관계 법령에 따라
-                  보존해야 하는 정보는 해당 기간 동안 보관합니다.
-                </p>
-              </section>
-              <section className="space-y-1">
-                <h3 className="font-medium">4. 동의를 거부할 권리</h3>
-                <p className="text-muted-foreground">
-                  동의를 거부할 수 있습니다. 다만 위 항목은 서비스 제공에 꼭 필요한 정보라서,
-                  동의하지 않으면 회원 가입이 되지 않습니다.
-                </p>
-              </section>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <Checkbox
-                id="agree"
-                checked={agreed}
-                onCheckedChange={(checked) => setAgreed(checked === true)}
+            {stplatError && (
+              <Alert variant="destructive">
+                <AlertDescription>{stplatError}</AlertDescription>
+              </Alert>
+            )}
+            {!stplats && !stplatError && <p className="text-sm text-muted-foreground">불러오는 중…</p>}
+            {stplats && (
+              <StplatAgreeForm
+                stplats={stplats}
+                onAgree={setAgreedIds}
+                cancel={
+                  <Button type="button" variant="outline" onClick={() => navigate('/login')}>
+                    취소
+                  </Button>
+                }
               />
-              <Label htmlFor="agree" className="font-normal">
-                위 필수정보 수집·이용에 동의합니다.
-              </Label>
-            </div>
-
-            <div className="flex gap-2">
-              <Button type="button" disabled={!agreed} onClick={() => setStep('form')}>
-                동의하고 계속
-              </Button>
-              <Button type="button" variant="outline" onClick={() => navigate('/login')}>
-                취소
-              </Button>
-            </div>
+            )}
           </CardContent>
         </Card>
       </div>
