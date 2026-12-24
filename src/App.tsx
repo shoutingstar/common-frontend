@@ -7,6 +7,8 @@ import LoginPage from '@/cmn/login/components/LoginPage'
 import ResetPasswordPage from '@/cmn/login/components/ResetPasswordPage'
 import ProtectedRoute from '@/cmn/login/components/ProtectedRoute'
 import MyPage from '@/cmn/user/components/MyPage'
+import BbsPage from '@/cmn/bbs/components/BbsPage'
+import { FREE_BOARD, NOTICE } from '@/cmn/bbs/types/bbs'
 import InquiryPage from '@/cmn/inquiry/components/InquiryPage'
 import SchedulePage from '@/cmn/schedule/components/SchedulePage'
 import SignupPage from '@/cmn/login/components/SignupPage'
@@ -39,7 +41,9 @@ function App() {
               <Route path="/" element={<HomePage />} />
               <Route path="/mypage" element={<MyPage />} />
               {/* cmn_program.program_url 과 같은 경로여야 메뉴에서 이동한다. */}
+              <Route path="/notice" element={<BbsPage key="notice" board={NOTICE} />} />
               <Route path="/schedule" element={<SchedulePage />} />
+              <Route path="/board" element={<BbsPage key="board" board={FREE_BOARD} />} />
               <Route path="/inquiry" element={<InquiryPage />} />
               <Route element={<AdminRoute />}>
                 <Route path="/system/menu" element={<MenuManagePage />} />

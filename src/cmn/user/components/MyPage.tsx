@@ -20,10 +20,10 @@ import { ApiError } from '@/cmn/services/apiClient'
 import * as userService from '@/cmn/user/services/userService'
 import type { MyProfile } from '@/cmn/user/types/user'
 
-/** 사진으로 받을 형식. 서버도 같은 형식만 받는다(ProfileImageStore). */
+/** 사진으로 받을 형식. 서버도 같은 형식만 받는다(ImageStore). */
 const IMAGE_ACCEPT = 'image/jpeg,image/png,image/gif,image/webp'
 
-/** 2MB. spring.servlet.multipart.max-file-size 와 맞춰 둔다. */
+/** 2MB. 서버의 ImageStore 와 맞춰 둔다. */
 const MAX_IMAGE_BYTES = 2 * 1024 * 1024
 
 function formatDateTime(value: string | null) {

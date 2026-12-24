@@ -73,6 +73,7 @@ frontend/
 | `cmn/banner/` | 배너 타입과 API 호출, 메인화면 하단 배너 (홈·배너관리가 함께 쓴다) |
 | `cmn/inquiry/` | 문의하기 화면, 문의 타입과 API 호출 (문의관리가 함께 쓴다) |
 | `cmn/code/` | 공통코드 타입과 API 호출, 코드 이름을 읽는 훅 (여러 화면이 함께 쓴다) |
+| `cmn/bbs/` | 게시판 화면 (공지사항과 자유게시판이 함께 쓴다) |
 | `cmn/home/` | 로그인 후 첫 화면 |
 
 | 경로 | 내용 |
@@ -105,6 +106,12 @@ frontend/
 | `cmn/inquiry/components/InquiryStatusBadge.tsx` | 처리상태 표시 (두 화면이 함께 쓴다) |
 | `cmn/inquiry/services/inquiryService.ts` | 내 문의와 관리자용 문의 API, 이미지 주소 |
 | `cmn/inquiry/types/inquiry.ts` | `Inquiry`, `InquiryRow`, `InquiryRequest`, `INQUIRY_STATUS` |
+| `cmn/bbs/components/BbsPage.tsx` | 게시판 화면 (검색, 목록). `board` 로 어느 게시판인지 받는다 |
+| `cmn/bbs/components/BbsDetailDialog.tsx` | 글 읽기 모달 (첨부파일 내려받기) |
+| `cmn/bbs/components/BbsFormDialog.tsx` | 글 등록·수정 모달 (첨부파일 고르기) |
+| `cmn/bbs/services/bbsService.ts` | 게시글 조회·등록·수정·삭제, 첨부파일 내려받기 |
+| `cmn/bbs/types/bbs.ts` | `Bbs`, `BbsRow`, 게시판 설정(`NOTICE`, `FREE_BOARD`), 첨부 기준 |
+| `cmn/bbs/utils/fileSize.ts` | 파일 크기 표시 |
 | `cmn/code/hooks/useCodeNames.ts` | 선택란에 늘어놓을 공통코드 이름 |
 | `cmn/code/services/codeService.ts` | 공통코드·상세코드 조회·등록·수정·삭제, 이름 조회 |
 | `cmn/code/types/code.ts` | `Code`, `CodeDetail`, `CodeName`, `CODE_ID` |
@@ -381,6 +388,15 @@ shadcn 이 끌어오는 공통 Hook 이 생기면 그때 횡단 요소로 그 �
 - 고칠 수 있는지는 서버가 준 `editable` 로 가른다. 화면에서 상태를 보고 따로 계산하지 않는다.
 - 문의와 답변은 글자 그대로 보여 준다(`whitespace-pre-wrap`). HTML 로 넣지 않는다.
 - 답변할 때는 열어 본 때의 처리상태를 함께 보낸다. 409 가 오면 쓰던 답변을 지우지 않고 문구만 띄운다.
+
+### 게시판 화면 규칙
+
+- 두 게시판은 `BbsPage` 하나를 쓴다. 다른 점은 `types/bbs.ts` 의 `Board` 에만 둔다.
+  `App.tsx` 에서 `key` 를 다르게 준다. 같으면 옮겨 다닐 때 앞 게시판의 쪽 번호와 검색어가 남는다.
+- 수정·삭제 버튼은 서버가 준 `editable`·`deletable` 로만 가른다.
+- 내용은 글자 그대로 보여 준다(`whitespace-pre-wrap`). HTML 로 넣지 않는다.
+- 첨부파일은 `downloadBbsFile` 로 내려받는다. 그림이라도 `<img>` 로 띄우지 않는다. 서버가 늘 내려받기로 준다.
+- 첨부 기준(`MAX_FILES`, `MAX_FILE_BYTES`, `FILE_EXTENSIONS`)은 서버의 `AttachFileStore`, `EgovBbsServiceImpl` 과 맞춘다.
 
 ### 공통코드 규칙
 
