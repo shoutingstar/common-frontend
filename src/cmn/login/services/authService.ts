@@ -50,6 +50,4 @@ export const findLoginId = (email: string, code: string) =>
 export const resetPassword = (body: PasswordResetRequest) =>
   api.post<void>('/api/auth/password/reset', body)
 
-export const refresh = () => api.post<AuthUser>('/api/auth/refresh', {})
-
 export const fetchMe = () => api.get<AuthUser>('/api/auth/me')

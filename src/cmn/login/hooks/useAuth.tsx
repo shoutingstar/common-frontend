@@ -1,5 +1,4 @@
 import { createContext, use, useCallback, useEffect, useState, type ReactNode } from 'react'
-import { ApiError } from '@/cmn/services/apiClient'
 import * as authService from '@/cmn/login/services/authService'
 import type { AuthUser, LoginRequest } from '@/cmn/login/types/auth'
 
@@ -31,35 +30,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   /**
    * 새로고침 시 세션 복구.
-   * Access 토큰이 만료됐으면 Refresh 토큰으로 한 번 재발급을 시도한다.
+   * Access 토큰이 만료됐으면 apiClient 가 Refresh 토큰으로 연장하고 다시 읽는다.
    */
   useEffect(() => {
     let cancelled = false
 
-    const restore = async () => {
-      try {
-        const me = await authService.fetchMe()
-        if (!cancelled) setUser(me)
-        return
-      } catch (e) {
-        if (!(e instanceof ApiError) || e.status !== 401) {
-          if (!cancelled) setLoading(false)
-          return
-        }
-      }
-      try {
-        const refreshed = await authService.refresh()
-        if (!cancelled) setUser(refreshed)
-      } catch {
-        if (!cancelled) setUser(null)
-      } finally {
-        if (!cancelled) setLoading(false)
-      }
-    }
-
-    void restore().finally(() => {
-      if (!cancelled) setLoading(false)
-    })
+    authService.fetchMe()
+      .then((me) => { if (!cancelled) setUser(me) })
+      .catch(() => { if (!cancelled) setUser(null) })
+      .finally(() => { if (!cancelled) setLoading(false) })
 
     return () => {
       cancelled = true

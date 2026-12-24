@@ -12,12 +12,42 @@ export class ApiError extends Error {
   }
 }
 
+/** 진행 중인 로그인 연장. 여러 요청이 한꺼번에 401 을 받아도 연장은 한 번만 한다. */
+let renewing: Promise<boolean> | null = null
+
+/**
+ * Refresh 토큰으로 로그인을 연장한다. 토큰은 쿠키로 오가므로 성공했는지만 돌려준다.
+ *
+ * Refresh 토큰은 한 번 쓰면 폐기된다. 두 탭이 같은 토큰을 함께 쓰면 하나는 로그인이 풀린 것처럼 되므로
+ * 탭끼리도 차례를 지킨다. navigator.locks 는 https 와 localhost 에서만 있다.
+ */
+function renewLogin(): Promise<boolean> {
+  const renew = async () => (await fetch(`${BASE_URL}/api/auth/refresh`, { method: 'POST' })).ok
+  renewing ??= ('locks' in navigator ? navigator.locks.request('auth-refresh', renew) : renew())
+    .catch(() => false)
+    .finally(() => { renewing = null })
+  return renewing
+}
+
+/** 로그인하기 전에 쓰는 API. 여기서 난 401 은 토큰 만료가 아니라 비밀번호가 틀린 것 등이다. */
+const isPublic = (path: string) => path.startsWith('/api/auth/') && path !== '/api/auth/me'
+
+/**
+ * 요청을 보낸다. Access 토큰(30분)이 만료돼 401 이 오면 로그인을 연장하고 한 번만 다시 보낸다.
+ * 401 은 서버가 요청을 처리하기 전에 막은 것이라, 등록·수정을 다시 보내도 두 번 되지 않는다.
+ */
+async function send(path: string, init?: RequestInit): Promise<Response> {
+  const response = await fetch(`${BASE_URL}${path}`, init)
+  if (response.status !== 401 || isPublic(path) || !(await renewLogin())) return response
+  return fetch(`${BASE_URL}${path}`, init)
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   // FormData 를 보낼 때는 Content-Type 을 직접 달면 안 된다.
   // 브라우저가 multipart 경계(boundary)까지 넣어 만들어 주기 때문이다.
   const isFormData = init?.body instanceof FormData
 
-  const response = await fetch(`${BASE_URL}${path}`, {
+  const response = await send(path, {
     headers: isFormData
       ? { ...init?.headers }
       : { 'Content-Type': 'application/json', ...init?.headers },
@@ -53,7 +83,7 @@ export interface DownloadedFile {
  * 실패 응답은 JSON(ApiError 모양)으로 오므로 그때는 평소처럼 메시지를 꺼낸다.
  */
 async function download(path: string): Promise<DownloadedFile> {
-  const response = await fetch(`${BASE_URL}${path}`)
+  const response = await send(path)
 
   if (!response.ok) {
     let message = `${response.status} ${response.statusText}`

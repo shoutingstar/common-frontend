@@ -423,7 +423,9 @@ WARN ... LogEmailSender : [개발용] 메일을 보내지 않고 인증코드를
 - 토큰은 서버가 **httpOnly 쿠키**로 내려주므로 프론트에서 토큰을 저장하거나 헤더에 싣지 않는다.
   `fetch` 는 같은 출처(dev 는 프록시)라 쿠키가 자동으로 실린다.
 - 세션 상태는 `cmn/login/hooks/useAuth` 의 `AuthProvider` 가 들고 있다.
-  새로고침하면 `/api/auth/me` 로 복구하고, 401 이면 `/api/auth/refresh` 를 한 번 시도한다.
+  새로고침하면 `/api/auth/me` 로 복구한다.
+- Access 토큰은 30분이면 만료된다. 요청이 401 로 막히면 `apiClient` 가 `/api/auth/refresh` 로 로그인을 연장하고
+  같은 요청을 한 번 다시 보낸다. 연장하지 못하면(마지막 사용 뒤 14일 지남, 잠긴 계정 등) `로그인이 필요합니다` 가 나온다.
 - 로그인 안 한 상태로 보호 화면에 들어가면 `ProtectedRoute` 가 `/login` 으로 돌려보낸다.
 - 관리자 전용 화면은 `AdminRoute` 가 막는다. 실제 차단은 서버가 하고 이건 화면 정리용이다.
 - 계정이 없으면 백엔드의 `POST /api/auth/signup` 으로 먼저 만든다. 기본 권한은 `USER` 다.
