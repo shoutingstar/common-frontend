@@ -98,8 +98,8 @@ export const api = {
     request<T>(path, { method: 'PUT', body: JSON.stringify(body) }),
   delete: <T>(path: string) => request<T>(path, { method: 'DELETE' }),
   /** 파일 업로드. Content-Type 은 브라우저가 정하게 둔다. */
-  upload: <T>(path: string, form: FormData) =>
-    request<T>(path, { method: 'POST', body: form }),
+  upload: <T>(path: string, form: FormData, method: 'POST' | 'PUT' = 'POST') =>
+    request<T>(path, { method, body: form }),
   /** 파일 내려받기. 응답을 Blob 으로 받는다. */
   download: (path: string) => download(path),
 }

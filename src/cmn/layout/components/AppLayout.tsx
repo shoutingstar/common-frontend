@@ -127,7 +127,7 @@ function AppLayout() {
           </Button>
         </header>
 
-        <main className="min-w-0 flex-1 px-6 py-6">
+        <main className="flex min-w-0 flex-1 flex-col px-6 py-6">
           <Outlet />
         </main>
       </div>

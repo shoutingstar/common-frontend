@@ -70,6 +70,7 @@ frontend/
 | `cmn/jbps/` | 직위 타입과 API 호출 (직위관리·사용자계정관리가 함께 쓴다) |
 | `cmn/workauth/` | 업무권한 타입과 API 호출 (업무권한관리·사용자계정관리가 함께 쓴다) |
 | `cmn/accesshist/` | 접속 이력(로그인·페이지·개인정보) 타입·API 호출·표시 형식, 페이지 접속 기록 |
+| `cmn/banner/` | 배너 타입과 API 호출, 메인화면 하단 배너 (홈·배너관리가 함께 쓴다) |
 | `cmn/home/` | 로그인 후 첫 화면 |
 
 | 경로 | 내용 |
@@ -93,6 +94,9 @@ frontend/
 | `cmn/user/components/MyPage.tsx` | 마이페이지 (내 정보 / 비밀번호 변경 탭) |
 | `cmn/user/services/userService.ts` | 내 정보 조회·수정, 비밀번호 변경, 프로필 사진 업로드 |
 | `cmn/user/types/user.ts` | `MyProfile`, `ProfileUpdateRequest`, `PasswordChangeRequest` |
+| `cmn/banner/components/BannerStrip.tsx` | 메인화면 하단 배너 (한 줄, 자동 넘김) |
+| `cmn/banner/services/bannerService.ts` | 배너 조회·등록·수정·삭제, 이미지 주소 |
+| `cmn/banner/types/banner.ts` | `MainBanner`, `Banner`, `BannerRequest` |
 | `cmn/health/components/HealthCard.tsx` | 백엔드 연결 상태 카드 |
 | `cmn/health/services/healthService.ts` | `GET /api/health` 호출 |
 | `cmn/health/types/health.ts` | `Health` 타입 |
@@ -167,6 +171,8 @@ shadcn 이 끌어오는 공통 Hook 이 생기면 그때 횡단 요소로 그 �
 | `system/administcode/components/AdministCodeDialog.tsx` | 행정코드 등록·수정 모달 |
 | `system/administcode/services/administCodeService.ts` | 행정코드 조회·등록·수정·삭제·동기화 |
 | `system/administcode/types/administCode.ts` | `AdministCode`, `AdministCodeRequest`, `ZONE_SE`, `SRC_API` |
+| `system/banner/components/BannerManagePage.tsx` | 배너관리 화면 |
+| `system/banner/components/BannerDialog.tsx` | 배너 등록·수정 모달 (이미지 미리보기) |
 
 한 화면을 이루는 파일은 탭이 여러 개라도 한 기능 폴더에 같이 둔다.
 
@@ -343,6 +349,16 @@ shadcn 이 끌어오는 공통 Hook 이 생기면 그때 횡단 요소로 그 �
   목록이 긴 관리 화면은 이 방식을 따른다.
 - 공공데이터에서 받은 코드는 사용여부 말고는 잠그고, 삭제 버튼도 잠근다. 실제 차단은 서버가 한다.
 - 동기화는 오래 걸릴 수 있으니 버튼을 잠그고 받는 중임을 알린다. 끝나면 서버가 준 건수를 그대로 보여 준다.
+
+### 배너 화면 규칙
+
+- 배너 이미지 주소에는 `imgVer` 를 붙인다(`bannerImageUrl`). 서버가 한 시간 캐시하게 하므로 빼면 옛 이미지가 남는다.
+- 바깥 링크는 `target="_blank"` 와 `rel="noopener noreferrer"` 를 함께 단다.
+- 자동으로 움직이는 것에는 멈춤 버튼을 두고, 마우스나 키보드가 올라와 있으면 멈춘다.
+  `prefers-reduced-motion` 이면 멈춘 채로 시작한다.
+- 홈 배너를 불러오지 못해도 오류를 띄우지 않고 그리지 않는다. 곁들임이 첫 화면을 가리면 안 된다.
+- 값과 파일을 함께 보낼 때는 `api.upload(path, form, 'PUT')` 처럼 메서드를 넘긴다.
+- `AppLayout` 의 `main` 은 세로 flex 다. 화면 바깥 틀에 `mx-auto` 를 쓰면 `w-full` 도 함께 단다. 빼면 폭이 줄어든다.
 
 ### 세부 규칙
 
