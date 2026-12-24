@@ -163,6 +163,10 @@ shadcn 이 끌어오는 공통 Hook 이 생기면 그때 횡단 요소로 그 �
 | `system/authhist/components/authHistColumns.tsx` | 탭별 그리드 열 구성 |
 | `system/authhist/services/authHistService.ts` | 접근권한이력 조회·엑셀 다운로드, 신청 처리 |
 | `system/authhist/types/authHist.ts` | `UseAplyHist`, `AuthChgHist`, `APRV_RSLT` |
+| `system/administcode/components/AdministCodeManagePage.tsx` | 행정코드관리 화면 (검색조건 + 그리드 + 법정동 동기화) |
+| `system/administcode/components/AdministCodeDialog.tsx` | 행정코드 등록·수정 모달 |
+| `system/administcode/services/administCodeService.ts` | 행정코드 조회·등록·수정·삭제·동기화 |
+| `system/administcode/types/administCode.ts` | `AdministCode`, `AdministCodeRequest`, `ZONE_SE`, `SRC_API` |
 
 한 화면을 이루는 파일은 탭이 여러 개라도 한 기능 폴더에 같이 둔다.
 
@@ -332,6 +336,13 @@ shadcn 이 끌어오는 공통 Hook 이 생기면 그때 횡단 요소로 그 �
 - 수정 모달은 열 때마다 새로 만든다(`editing && <UserAccountDialog key=… />`).
   그래야 앞사람 값이 남지 않고, 값을 맞추는 effect 도 필요 없다.
 - 순번은 사용자 번호가 아니라 목록에서의 차례다. 쪽을 넘겨도 이어지게 `(page - 1) * size` 를 더한다.
+
+### 행정코드 화면 규칙
+
+- 한 쪽이 50줄이라 입력 칸을 목록 옆에 두지 않고 **모달로 연다.** 옆에 두면 아래쪽 줄을 고칠 때 화면 밖에 있다.
+  목록이 긴 관리 화면은 이 방식을 따른다.
+- 공공데이터에서 받은 코드는 사용여부 말고는 잠그고, 삭제 버튼도 잠근다. 실제 차단은 서버가 한다.
+- 동기화는 오래 걸릴 수 있으니 버튼을 잠그고 받는 중임을 알린다. 끝나면 서버가 준 건수를 그대로 보여 준다.
 
 ### 세부 규칙
 

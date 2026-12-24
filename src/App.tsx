@@ -14,6 +14,7 @@ import MenuManagePage from '@/system/menu/components/MenuManagePage'
 import HolidayManagePage from '@/system/holiday/components/HolidayManagePage'
 import DeptManagePage from '@/system/dept/components/DeptManagePage'
 import AccessHistPage from '@/system/accesshist/components/AccessHistPage'
+import AdministCodeManagePage from '@/system/administcode/components/AdministCodeManagePage'
 import AuthHistPage from '@/system/authhist/components/AuthHistPage'
 import JbpsManagePage from '@/system/jbps/components/JbpsManagePage'
 import UserAccountPage from '@/system/user/components/UserAccountPage'
@@ -45,6 +46,7 @@ function App() {
                 <Route path="/system/work-hist" element={<WorkHistPage />} />
                 <Route path="/system/work-auth" element={<WorkAuthManagePage />} />
                 <Route path="/system/auth-hist" element={<AuthHistPage />} />
+                <Route path="/system/administ-code" element={<AdministCodeManagePage />} />
               </Route>
             </Route>
           </Route>
