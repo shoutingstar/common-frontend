@@ -172,9 +172,9 @@ function SchedulePage() {
                   >
                     <div className="flex items-center gap-1">
                       <span
-                        className={`text-xs font-medium ${dayNumberColor} ${
-                          outsideMonth ? 'opacity-40' : ''
-                        } ${dateKey === today ? 'rounded bg-primary px-1 py-0.5 text-primary-foreground' : ''}`}
+                        className={`text-xs font-medium ${
+                          dateKey === today ? 'rounded bg-primary px-1 py-0.5 text-primary-foreground' : dayNumberColor
+                        } ${outsideMonth ? 'opacity-40' : ''}`}
                       >
                         {day.getDate()}
                       </span>

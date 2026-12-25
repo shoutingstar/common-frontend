@@ -22,7 +22,7 @@ function LoginStatsView({ stats }: { stats: LoginStats }) {
     <div className="space-y-6">
       <dl className="grid grid-cols-3 gap-2 sm:gap-4">
         {totals.map((total) => (
-          <div key={total.label} className="rounded-md border p-3 sm:p-4">
+          <div key={total.label} className="rounded-md border bg-card shadow-xs p-3 sm:p-4">
             <dt className="text-xs whitespace-nowrap text-muted-foreground sm:text-sm">{total.label}</dt>
             <dd className="text-2xl font-semibold">
               {total.value.toLocaleString()}
@@ -39,7 +39,7 @@ function LoginStatsView({ stats }: { stats: LoginStats }) {
       </Card>
 
       <div className="space-y-2">
-        <div className="overflow-x-auto rounded-md border">
+        <div className="overflow-x-auto rounded-md border bg-card shadow-xs">
           <Table>
             <TableHeader>
               <TableRow>

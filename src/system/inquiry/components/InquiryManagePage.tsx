@@ -159,7 +159,7 @@ function InquiryManagePage() {
           전체 {(data?.totalCount ?? 0).toLocaleString()}건
         </span>
 
-        <div className="overflow-x-auto rounded-md border">
+        <div className="overflow-x-auto rounded-md border bg-card shadow-xs">
           <Table>
             <TableHeader>
               <TableRow>

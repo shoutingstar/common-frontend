@@ -169,7 +169,7 @@ function AccessStatsPanel<T>({ name, withUnit, fetchStats, downloadExcel, isEmpt
       <div className={loading ? 'opacity-50 transition-opacity' : 'transition-opacity'} aria-busy={loading}>
         {stats !== null && !empty && render(stats)}
         {empty && (loading || !error) && (
-          <p className="rounded-md border py-12 text-center text-sm text-muted-foreground">
+          <p className="rounded-md border bg-card shadow-xs py-12 text-center text-sm text-muted-foreground">
             {loading ? '불러오는 중…' : '이 기간에는 기록이 없습니다.'}
           </p>
         )}

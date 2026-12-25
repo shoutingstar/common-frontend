@@ -164,7 +164,7 @@ function CodeManagePage() {
           <Button size="sm" onClick={() => { open({ kind: 'code', target: null }) }}>공통코드 등록</Button>
         </div>
         {/* 코드가 늘어도 아래 상세코드가 멀어지지 않게 높이를 묶고 안에서 넘긴다. */}
-        <div className="rounded-md border *:data-[slot=table-container]:max-h-96 *:data-[slot=table-container]:overflow-auto">
+        <div className="rounded-md border bg-card shadow-xs *:data-[slot=table-container]:max-h-96 *:data-[slot=table-container]:overflow-auto">
           <Table>
             <TableHeader>
               <TableRow>
@@ -258,7 +258,7 @@ function CodeManagePage() {
               상세코드 등록
             </Button>
           </div>
-          <div className="overflow-x-auto rounded-md border">
+          <div className="overflow-x-auto rounded-md border bg-card shadow-xs">
             <Table>
               <TableHeader>
                 <TableRow>

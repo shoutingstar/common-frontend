@@ -60,14 +60,14 @@ function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-svh items-center justify-center bg-muted/40 px-4">
-      <Card className="w-full max-w-sm">
-        <CardHeader className="space-y-1 text-center">
-          <CardTitle className="text-2xl">ldhProject</CardTitle>
-          <CardDescription>전자정부 표준프레임워크 기반 업무 시스템</CardDescription>
-        </CardHeader>
-
-        <CardContent>
+    // shadcn/ui 의 login-04 블록 모양. 좁은 화면에서는 입력란만 나온다.
+    <div className="flex min-h-svh items-center justify-center bg-canvas p-4">
+      <Card className="grid w-full max-w-sm gap-0 overflow-hidden p-0 shadow-lg md:max-w-4xl md:grid-cols-2">
+        <CardContent className="p-6 md:p-8">
+          <CardHeader className="mb-6 space-y-1 p-0 text-center">
+            <CardTitle className="text-2xl">ldhProject</CardTitle>
+            <CardDescription>전자정부 표준프레임워크 기반 업무 시스템</CardDescription>
+          </CardHeader>
           <form onSubmit={handleSubmit} className="space-y-4" noValidate>
             <div className="space-y-2">
               <Label htmlFor="loginId">아이디</Label>
@@ -159,6 +159,15 @@ function LoginPage() {
             </div>
           </form>
         </CardContent>
+
+        <div
+          aria-hidden="true"
+          className="relative hidden overflow-hidden bg-linear-to-br from-primary to-sidebar md:block"
+        >
+          <div className="absolute -top-16 -right-16 size-64 rounded-full bg-white/10" />
+          <div className="absolute top-1/3 -left-20 size-52 rounded-full bg-white/5" />
+          <div className="absolute -right-10 -bottom-24 size-80 rounded-full bg-white/5" />
+        </div>
       </Card>
     </div>
   )

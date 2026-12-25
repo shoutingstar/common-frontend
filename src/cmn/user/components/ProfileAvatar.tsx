@@ -45,8 +45,8 @@ function ProfileAvatar({ userNm, hasProfileImage, version, size, className }: Pr
       style={style}
       aria-hidden="true"
       className={cn(
-        'flex shrink-0 items-center justify-center rounded-full border bg-muted',
-        'font-medium text-muted-foreground select-none',
+        'flex shrink-0 items-center justify-center rounded-full bg-primary/10',
+        'font-medium text-primary select-none',
         className,
       )}
     >

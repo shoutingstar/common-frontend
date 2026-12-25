@@ -59,7 +59,7 @@ function StplatGate({ children }: { children: ReactNode }) {
   )
 
   return (
-    <div className="flex min-h-svh items-center justify-center bg-muted/40 p-4">
+    <div className="flex min-h-svh items-center justify-center bg-canvas p-4">
       <Card className="w-full max-w-2xl">
         <CardHeader>
           <CardTitle>약관 동의</CardTitle>

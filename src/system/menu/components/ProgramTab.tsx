@@ -85,7 +85,7 @@ function ProgramTab({ programs, onChanged, onError }: Props) {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-      <div className="min-w-0 overflow-x-auto rounded-md border">
+      <div className="min-w-0 overflow-x-auto rounded-md border bg-card shadow-xs">
         <Table>
           <TableHeader>
             <TableRow>
@@ -128,7 +128,7 @@ function ProgramTab({ programs, onChanged, onError }: Props) {
       </div>
 
       <form
-        className="flex h-fit flex-col gap-4 rounded-md border p-4"
+        className="flex h-fit flex-col gap-4 rounded-md border bg-card shadow-xs p-4"
         onSubmit={(event) => {
           event.preventDefault()
           void submit()

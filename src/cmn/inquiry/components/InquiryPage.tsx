@@ -114,7 +114,7 @@ function InquiryPage() {
       )}
 
       <div className="grid min-w-0 gap-3">
-        <div className="overflow-x-auto rounded-md border">
+        <div className="overflow-x-auto rounded-md border bg-card shadow-xs">
           <Table>
             <TableHeader>
               <TableRow>

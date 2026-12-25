@@ -10,7 +10,7 @@ React + TypeScript 프론트엔드 저장소의 개발 지침이다.
 | 프레임워크 | React 19 |
 | 언어 | TypeScript (`erasableSyntaxOnly` 활성 — 생성자 파라미터 프로퍼티 사용 불가) |
 | 빌드 | Vite 8 |
-| UI | Tailwind CSS v4 + shadcn/ui (new-york, zinc) |
+| UI | Tailwind CSS v4 + shadcn/ui (new-york, Blue 테마) |
 | 아이콘 | `cmn/components/icons.tsx` (직접 작성. lucide-react 미도입) |
 | 라우팅 | react-router 8 |
 | 인증 | httpOnly 쿠키 기반 JWT. 토큰을 JS 에서 다루지 않는다 |
@@ -331,6 +331,10 @@ shadcn 이 끌어오는 공통 Hook 이 생기면 그때 횡단 요소로 그 �
 
 - 스타일은 Tailwind CSS v4 유틸리티로 작성한다. 별도 CSS 파일을 새로 만들지 않는다.
 - 버튼·입력·카드 등은 `cmn/components/ui` 의 shadcn 컴포넌트를 먼저 쓴다.
+- 색은 `cmn/styles/index.css` 의 테마 변수로만 바꾼다. 화면 바탕은 `bg-canvas`, 사이드바는 `bg-sidebar` 다.
+- 표·목록·등록란을 감싸는 상자는 `rounded-md border bg-card shadow-xs` 로 한다. `bg-card` 를 빼면 바탕색이 비친다.
+- `input`, `select`, `textarea`, `table`, `tabs` 는 이 테마에 맞게 색을 고쳤다.
+  `ui:add` 로 다시 받으면 되돌아가므로 `git diff src/cmn/components/ui` 로 확인한다.
 - 새 shadcn 컴포넌트는 이렇게 받는다.
 
   ```powershell

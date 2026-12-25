@@ -83,7 +83,7 @@ function AuthorityTab({ authorities, menus, onChanged, onError }: Props) {
         </Select>
       </div>
 
-      <div className="rounded-md border">
+      <div className="rounded-md border bg-card shadow-xs">
         <p className="border-b px-4 py-2 text-sm font-semibold">이 권한이 볼 메뉴</p>
         <ul className="p-2">
           {rows.length === 0 && (

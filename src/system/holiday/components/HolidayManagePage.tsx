@@ -198,7 +198,7 @@ function HolidayManagePage() {
       )}
 
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-        <div className="min-w-0 overflow-x-auto rounded-md border">
+        <div className="min-w-0 overflow-x-auto rounded-md border bg-card shadow-xs">
           <Table>
             <TableHeader>
               <TableRow>

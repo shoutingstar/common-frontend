@@ -142,7 +142,7 @@ function StplatManagePage() {
         </TabsList>
 
         <TabsContent value="stplat" className="min-w-0 pt-4">
-          <div className="overflow-x-auto rounded-md border">
+          <div className="overflow-x-auto rounded-md border bg-card shadow-xs">
             <Table>
               <TableHeader>
                 <TableRow>

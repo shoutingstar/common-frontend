@@ -23,8 +23,8 @@ function MenuItem({ menu, depth }: { menu: MenuNode; depth: number }) {
             cn(
               'block rounded-md py-2 pr-3 text-sm transition-colors',
               isActive
-                ? 'bg-accent font-medium text-accent-foreground'
-                : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
+                ? 'bg-sidebar-primary font-medium text-sidebar-primary-foreground shadow-sm'
+                : 'hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
             )
           }
         >
@@ -33,7 +33,7 @@ function MenuItem({ menu, depth }: { menu: MenuNode; depth: number }) {
       ) : (
         <div
           style={padding}
-          className="py-2 pr-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase"
+          className="mt-3 py-2 pr-3 text-xs font-semibold tracking-wide text-sidebar-foreground/70 uppercase"
         >
           {menu.menuNm}
         </div>
@@ -78,16 +78,16 @@ function AppLayout() {
 
   return (
     <div className="flex min-h-svh">
-      <aside className="hidden w-60 shrink-0 border-r bg-sidebar md:block">
-        <div className="border-b px-4 py-4">
-          <p className="text-lg font-semibold">ldhProject</p>
-          <p className="text-xs text-muted-foreground">전자정부 표준프레임워크</p>
+      <aside className="hidden w-60 shrink-0 bg-sidebar text-sidebar-foreground md:block">
+        <div className="border-b border-sidebar-border px-5 py-4">
+          <p className="text-lg font-semibold text-sidebar-accent-foreground">ldhProject</p>
+          <p className="text-xs">전자정부 표준프레임워크</p>
         </div>
 
-        <nav className="p-2">
-          {menuError && <p className="px-3 py-2 text-xs text-destructive">{menuError}</p>}
+        <nav className="p-3">
+          {menuError && <p className="px-3 py-2 text-xs text-red-300">{menuError}</p>}
           {!menuError && menus.length === 0 && (
-            <p className="px-3 py-2 text-xs text-muted-foreground">
+            <p className="px-3 py-2 text-xs">
               표시할 메뉴가 없습니다. 관리자에게 권한을 요청하세요.
             </p>
           )}
@@ -99,8 +99,8 @@ function AppLayout() {
         </nav>
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-end gap-3 border-b px-6 py-3">
+      <div className="flex min-w-0 flex-1 flex-col bg-canvas">
+        <header className="flex items-center justify-end gap-3 border-b bg-card px-6 py-3 shadow-xs">
           <NtcnBell />
           {/* 이름을 누르면 마이페이지로 간다. */}
           <button

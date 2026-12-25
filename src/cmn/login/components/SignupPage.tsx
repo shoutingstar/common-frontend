@@ -152,7 +152,7 @@ function SignupPage() {
   // --- 1단계: 약관 동의 -----------------------------------------------------
   if (agreedIds === null) {
     return (
-      <div className="flex min-h-svh items-center justify-center bg-muted/40 p-4">
+      <div className="flex min-h-svh items-center justify-center bg-canvas p-4">
         <Card className="w-full max-w-2xl">
           <CardHeader>
             <CardTitle>약관 동의</CardTitle>
@@ -183,7 +183,7 @@ function SignupPage() {
 
   // --- 2단계: 가입 정보 입력 -------------------------------------------------
   return (
-    <div className="flex min-h-svh items-center justify-center bg-muted/40 p-4">
+    <div className="flex min-h-svh items-center justify-center bg-canvas p-4">
       <Card className="w-full max-w-2xl">
         <CardHeader>
           <CardTitle>회원가입</CardTitle>

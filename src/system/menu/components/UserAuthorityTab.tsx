@@ -70,7 +70,7 @@ function UserAuthorityTab({ users, authorities, onChanged, onError }: Props) {
 
   return (
     <>
-      <div className="max-w-5xl overflow-x-auto rounded-md border">
+      <div className="max-w-5xl overflow-x-auto rounded-md border bg-card shadow-xs">
         <Table>
           <TableHeader>
             <TableRow>
