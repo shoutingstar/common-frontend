@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import PageHeader from '@/cmn/components/PageHeader'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/cmn/components/ui/tabs'
 import type { Authority } from '@/cmn/menu/types/menu'
 import AccessHistPanel from '@/system/accesshist/components/AccessHistPanel'
@@ -27,13 +28,11 @@ function WorkHistPage() {
   }, [])
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold">사용자활동이력</h1>
-        <p className="text-sm text-muted-foreground">
-          등록·수정·삭제·다운로드한 기록을 조회합니다. 이름·권한·부서명은 활동 당시의 값입니다.
-        </p>
-      </div>
+    <div className="space-y-5">
+      <PageHeader
+        title="사용자활동이력"
+        description="등록·수정·삭제·다운로드한 기록을 조회합니다. 이름·권한·부서명은 활동 당시의 값입니다."
+      />
 
       <Tabs defaultValue="user">
         <TabsList>
@@ -41,7 +40,7 @@ function WorkHistPage() {
           <TabsTrigger value="admin">관리자 업무이력</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="user" className="min-w-0 pt-4">
+        <TabsContent value="user" className="min-w-0 pt-3">
           <AccessHistPanel
             name="user-work"
             periodLabel="활동"
@@ -53,7 +52,7 @@ function WorkHistPage() {
           />
         </TabsContent>
 
-        <TabsContent value="admin" className="min-w-0 pt-4">
+        <TabsContent value="admin" className="min-w-0 pt-3">
           <AccessHistPanel
             name="admin-work"
             periodLabel="활동"

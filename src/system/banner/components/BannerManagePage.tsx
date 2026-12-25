@@ -1,4 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
+import ListCard, { EmptyRow } from '@/cmn/components/ListCard'
+import PageHeader from '@/cmn/components/PageHeader'
+import SearchCard, { KeywordField } from '@/cmn/components/SearchCard'
+import StatusBadge from '@/cmn/components/StatusBadge'
+import { PlusIcon } from '@/cmn/components/icons'
 import { Alert, AlertDescription } from '@/cmn/components/ui/alert'
 import { Button } from '@/cmn/components/ui/button'
 import {
@@ -11,7 +16,8 @@ import {
 } from '@/cmn/components/ui/table'
 import { bannerImageUrl, deleteBanner, fetchBanners } from '@/cmn/banner/services/bannerService'
 import type { Banner } from '@/cmn/banner/types/banner'
-import { cn } from '@/cmn/utils/cn'
+import { useClientPaging } from '@/cmn/hooks/usePaging'
+import { matchesKeyword } from '@/cmn/utils/search'
 import BannerDialog from '@/system/banner/components/BannerDialog'
 
 /** 게시기간 표시. 비워 둔 쪽은 비운 대로 보여 준다. */
@@ -23,6 +29,7 @@ function BannerManagePage() {
   const [banners, setBanners] = useState<Banner[]>([])
   /** 열려 있는 모달. banner 가 null 이면 새로 등록한다. */
   const [dialog, setDialog] = useState<{ banner: Banner | null } | null>(null)
+  const [keyword, setKeyword] = useState('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
@@ -59,19 +66,15 @@ function BannerManagePage() {
     }
   }
 
+  const found = banners.filter(
+    (banner) => matchesKeyword(keyword, banner.bannerNm, banner.bannerDc, banner.linkUrl, banner.dispSttsNm),
+  )
+  const { rows, paging } = useClientPaging(found, keyword)
   const nextOrdr = Math.min(9999, Math.max(0, ...banners.map((banner) => banner.bannerOrdr)) + 1)
 
   return (
-    <div className="grid gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold">배너관리</h1>
-          <p className="text-sm text-muted-foreground">
-            상태가 게시중인 배너가 메인화면 하단에 나옵니다.
-          </p>
-        </div>
-        <Button onClick={() => { openDialog(null) }} disabled={loading}>배너 등록</Button>
-      </div>
+    <div className="space-y-5">
+      <PageHeader title="배너관리" description="상태가 게시중인 배너가 메인화면 하단에 나옵니다." />
 
       {error && (
         <Alert variant="destructive">
@@ -84,11 +87,29 @@ function BannerManagePage() {
         </Alert>
       )}
 
-      <div className="min-w-0 overflow-x-auto rounded-md border bg-card shadow-xs">
+      <SearchCard onReset={() => { setKeyword('') }}>
+        <KeywordField
+          id="searchKeyword"
+          placeholder="배너명·설명·링크 주소·상태"
+          value={keyword}
+          onChange={setKeyword}
+        />
+      </SearchCard>
+
+      <ListCard
+        loading={loading}
+        paging={paging}
+        actions={(
+          <Button size="sm" onClick={() => { openDialog(null) }} disabled={loading}>
+            <PlusIcon />
+            배너 등록
+          </Button>
+        )}
+      >
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="w-16">순서</TableHead>
+              <TableHead className="w-20 text-center">순서</TableHead>
               <TableHead>이미지</TableHead>
               <TableHead>배너명</TableHead>
               <TableHead>링크 주소</TableHead>
@@ -98,48 +119,39 @@ function BannerManagePage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {banners.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={7} className="text-center text-muted-foreground">
-                  {loading ? '불러오는 중…' : '등록한 배너가 없습니다.'}
-                </TableCell>
-              </TableRow>
+            {rows.length === 0 && (
+              <EmptyRow colSpan={7}>
+                {loading ? '불러오는 중…' : banners.length === 0 ? '등록한 배너가 없습니다.' : '검색 결과가 없습니다.'}
+              </EmptyRow>
             )}
-            {banners.map((banner) => (
+            {rows.map((banner) => (
               <TableRow key={banner.bannerId}>
-                <TableCell className="tabular-nums">{banner.bannerOrdr}</TableCell>
+                <TableCell className="text-center text-muted-foreground tabular-nums">{banner.bannerOrdr}</TableCell>
                 <TableCell>
                   <img
                     src={bannerImageUrl(banner)}
                     alt=""
-                    className="h-8 w-24 max-w-none rounded border bg-white object-contain"
+                    className="h-10 w-30 max-w-none rounded-md border bg-white object-contain"
                   />
                 </TableCell>
                 <TableCell>
                   <p className="font-medium">{banner.bannerNm}</p>
                   {banner.bannerDc && (
-                    <p className="max-w-40 truncate text-xs text-muted-foreground" title={banner.bannerDc}>
+                    <p className="max-w-72 truncate text-xs text-muted-foreground" title={banner.bannerDc}>
                       {banner.bannerDc}
                     </p>
                   )}
                 </TableCell>
                 <TableCell>
-                  <p className="max-w-32 truncate" title={banner.linkUrl ?? undefined}>
+                  <p className="max-w-60 truncate text-muted-foreground" title={banner.linkUrl ?? undefined}>
                     {banner.linkUrl ?? '-'}
                   </p>
                 </TableCell>
                 <TableCell className="tabular-nums">{periodOf(banner)}</TableCell>
                 <TableCell>
-                  <span
-                    className={cn(
-                      'rounded-full border px-2 py-0.5 text-xs',
-                      banner.dispSttsCd === 'SHOWING'
-                        ? 'border-primary bg-primary text-primary-foreground'
-                        : 'text-muted-foreground',
-                    )}
-                  >
+                  <StatusBadge tone={banner.dispSttsCd === 'SHOWING' ? 'success' : 'neutral'}>
                     {banner.dispSttsNm}
-                  </span>
+                  </StatusBadge>
                 </TableCell>
                 <TableCell className="text-right">
                   <div className="flex justify-end gap-1">
@@ -151,7 +163,7 @@ function BannerManagePage() {
             ))}
           </TableBody>
         </Table>
-      </div>
+      </ListCard>
 
       {dialog && (
         <BannerDialog

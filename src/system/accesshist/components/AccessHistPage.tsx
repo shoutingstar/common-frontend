@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import PageHeader from '@/cmn/components/PageHeader'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/cmn/components/ui/tabs'
 import {
   downloadLoginHistExcel,
@@ -31,13 +32,11 @@ function AccessHistPage() {
   }, [])
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold">접속이력조회</h1>
-        <p className="text-sm text-muted-foreground">
-          로그인, 페이지 접속, 개인정보 처리 기록을 조회합니다. 이름·권한·부서명은 접속 당시의 값입니다.
-        </p>
-      </div>
+    <div className="space-y-5">
+      <PageHeader
+        title="접속이력조회"
+        description="로그인, 페이지 접속, 개인정보 처리 기록을 조회합니다. 이름·권한·부서명은 접속 당시의 값입니다."
+      />
 
       <Tabs defaultValue="login">
         <TabsList>
@@ -46,7 +45,7 @@ function AccessHistPage() {
           <TabsTrigger value="prvc">개인정보 접속이력</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="login" className="min-w-0 pt-4">
+        <TabsContent value="login" className="min-w-0 pt-3">
           <AccessHistPanel
             name="login"
             periodLabel="로그인"
@@ -59,7 +58,7 @@ function AccessHistPage() {
           />
         </TabsContent>
 
-        <TabsContent value="page" className="min-w-0 pt-4">
+        <TabsContent value="page" className="min-w-0 pt-3">
           <AccessHistPanel
             name="page"
             periodLabel="접속"
@@ -72,7 +71,7 @@ function AccessHistPage() {
           />
         </TabsContent>
 
-        <TabsContent value="prvc" className="min-w-0 pt-4">
+        <TabsContent value="prvc" className="min-w-0 pt-3">
           <AccessHistPanel
             name="prvc"
             periodLabel="접속"

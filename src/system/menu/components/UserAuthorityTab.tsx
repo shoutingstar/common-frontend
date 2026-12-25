@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import ListCard, { EmptyRow } from '@/cmn/components/ListCard'
+import SearchCard, { KeywordField } from '@/cmn/components/SearchCard'
 import {
   Select,
   SelectContent,
@@ -17,9 +19,11 @@ import {
 import { fetchDepts } from '@/cmn/dept/services/deptService'
 import { DEPT_NONE } from '@/cmn/dept/types/dept'
 import type { Dept } from '@/cmn/dept/types/dept'
+import { useClientPaging } from '@/cmn/hooks/usePaging'
 import { useAuth } from '@/cmn/login/hooks/useAuth'
 import type { AuthUser } from '@/cmn/login/types/auth'
 import type { Authority } from '@/cmn/menu/types/menu'
+import { matchesKeyword } from '@/cmn/utils/search'
 import AuthorityReasonDialog from '@/system/menu/components/AuthorityReasonDialog'
 import { grantUserAuthority, setUserDept } from '@/system/menu/services/systemService'
 
@@ -36,6 +40,10 @@ function UserAuthorityTab({ users, authorities, onChanged, onError }: Props) {
   const [changing, setChanging] = useState<{ user: AuthUser; authority: Authority } | null>(null)
   const [savingUserId, setSavingUserId] = useState<number | null>(null)
   const [depts, setDepts] = useState<Dept[]>([])
+  const [keyword, setKeyword] = useState('')
+
+  const found = users.filter((user) => matchesKeyword(keyword, user.loginId, user.userNm, user.deptNm))
+  const { rows, offset, paging } = useClientPaging(found, keyword)
 
   useEffect(() => {
     fetchDepts()
@@ -69,12 +77,21 @@ function UserAuthorityTab({ users, authorities, onChanged, onError }: Props) {
   }
 
   return (
-    <>
-      <div className="max-w-5xl overflow-x-auto rounded-md border bg-card shadow-xs">
+    <div className="space-y-5">
+      <SearchCard onReset={() => { setKeyword('') }}>
+        <KeywordField
+          id="userKeyword"
+          placeholder="로그인 ID·사용자명·부서"
+          value={keyword}
+          onChange={setKeyword}
+        />
+      </SearchCard>
+
+      <ListCard paging={paging}>
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="w-20">번호</TableHead>
+              <TableHead className="w-20 text-center">순번</TableHead>
               <TableHead>로그인 ID</TableHead>
               <TableHead>사용자명</TableHead>
               <TableHead className="w-52">권한</TableHead>
@@ -82,11 +99,12 @@ function UserAuthorityTab({ users, authorities, onChanged, onError }: Props) {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {users.map((user) => (
+            {rows.length === 0 && <EmptyRow colSpan={5}>검색 결과가 없습니다.</EmptyRow>}
+            {rows.map((user, index) => (
               <TableRow key={user.userId}>
-                <TableCell className="text-muted-foreground">{user.userId}</TableCell>
-                <TableCell className="font-mono text-sm">{user.loginId}</TableCell>
-                <TableCell>{user.userNm}</TableCell>
+                <TableCell className="text-center text-muted-foreground tabular-nums">{offset + index + 1}</TableCell>
+                <TableCell className="font-mono text-xs">{user.loginId}</TableCell>
+                <TableCell className="font-medium">{user.userNm}</TableCell>
                 <TableCell>
                   <Select
                     value={user.authCd ?? ''}
@@ -97,7 +115,7 @@ function UserAuthorityTab({ users, authorities, onChanged, onError }: Props) {
                       if (authority) setChanging({ user, authority })
                     }}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger size="sm" className="w-full" aria-label={`${user.userNm} 권한`}>
                       <SelectValue placeholder="권한 없음" />
                     </SelectTrigger>
                     <SelectContent>
@@ -119,7 +137,7 @@ function UserAuthorityTab({ users, authorities, onChanged, onError }: Props) {
                         '부서를 바꾸지 못했습니다.')
                     }}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger size="sm" className="w-full" aria-label={`${user.userNm} 부서`}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -136,7 +154,7 @@ function UserAuthorityTab({ users, authorities, onChanged, onError }: Props) {
             ))}
           </TableBody>
         </Table>
-      </div>
+      </ListCard>
 
       {changing && (
         <AuthorityReasonDialog
@@ -150,7 +168,7 @@ function UserAuthorityTab({ users, authorities, onChanged, onError }: Props) {
           }}
         />
       )}
-    </>
+    </div>
   )
 }
 

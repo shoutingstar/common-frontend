@@ -1,8 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react'
+import SearchCard, { PeriodField, SearchField } from '@/cmn/components/SearchCard'
+import { DownloadIcon } from '@/cmn/components/icons'
 import { Alert, AlertDescription } from '@/cmn/components/ui/alert'
 import { Button } from '@/cmn/components/ui/button'
-import { Card, CardContent } from '@/cmn/components/ui/card'
-import { Input } from '@/cmn/components/ui/input'
 import { Label } from '@/cmn/components/ui/label'
 import { RadioGroup, RadioGroupItem } from '@/cmn/components/ui/radio-group'
 import { saveBlob } from '@/cmn/accesshist/utils/accessHistFormat'
@@ -84,92 +84,64 @@ function AccessStatsPanel<T>({ name, withUnit, fetchStats, downloadExcel, isEmpt
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {error && (
         <Alert variant="destructive">
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}
 
-      <Card>
-        <CardContent className="pt-6">
-          <form
-            className="grid items-end gap-4 md:grid-cols-2 xl:grid-cols-4"
-            onSubmit={(e) => {
-              e.preventDefault()
-              apply(form)
-            }}
-          >
-            <div className="grid gap-2">
-              <Label htmlFor={`${name}-fromDe`}>기간 (시작)</Label>
-              <Input
-                id={`${name}-fromDe`}
-                type="date"
-                required
-                value={form.fromDe}
-                onChange={(e) => { setForm({ ...form, fromDe: e.target.value }) }}
-              />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor={`${name}-toDe`}>기간 (종료)</Label>
-              <Input
-                id={`${name}-toDe`}
-                type="date"
-                required
-                value={form.toDe}
-                onChange={(e) => { setForm({ ...form, toDe: e.target.value }) }}
-              />
-            </div>
-            {withUnit && (
-              <div className="grid gap-2">
-                <Label id={`${name}-unit`}>단위</Label>
-                <RadioGroup
-                  aria-labelledby={`${name}-unit`}
-                  className="flex h-9 items-center gap-4"
-                  value={form.unit}
-                  onValueChange={(v) => { setForm({ ...form, unit: v as StatsUnit }) }}
-                >
-                  {UNITS.map((unit) => (
-                    <div key={unit.value} className="flex items-center gap-2">
-                      <RadioGroupItem value={unit.value} id={`${name}-unit-${unit.value}`} />
-                      <Label htmlFor={`${name}-unit-${unit.value}`} className="font-normal whitespace-nowrap">
-                        {unit.label}
-                      </Label>
-                    </div>
-                  ))}
-                </RadioGroup>
-              </div>
-            )}
-            <div className="flex gap-2 md:col-span-2 xl:col-span-4">
-              <Button type="submit" disabled={loading}>조회</Button>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => {
-                  setForm(defaultSearch())
-                  apply(defaultSearch())
-                }}
-              >
-                초기화
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                disabled={loading || downloading || empty}
-                onClick={() => void download()}
-              >
-                {downloading ? '만드는 중…' : '엑셀 다운로드'}
-              </Button>
-            </div>
-          </form>
-        </CardContent>
-      </Card>
+      <SearchCard
+        searching={loading}
+        onSearch={() => { apply(form) }}
+        onReset={() => {
+          setForm(defaultSearch())
+          apply(defaultSearch())
+        }}
+      >
+        <PeriodField
+          id={`${name}-period`}
+          label="기간"
+          required
+          fromDe={form.fromDe}
+          toDe={form.toDe}
+          onChange={(period) => { setForm({ ...form, ...period }) }}
+        />
+        {withUnit && (
+          <SearchField label="단위" labelId={`${name}-unit`} className="sm:w-auto">
+            <RadioGroup
+              aria-labelledby={`${name}-unit`}
+              className="flex h-9 items-center gap-4"
+              value={form.unit}
+              onValueChange={(v) => { setForm({ ...form, unit: v as StatsUnit }) }}
+            >
+              {UNITS.map((unit) => (
+                <div key={unit.value} className="flex items-center gap-2">
+                  <RadioGroupItem value={unit.value} id={`${name}-unit-${unit.value}`} />
+                  <Label htmlFor={`${name}-unit-${unit.value}`} className="font-normal whitespace-nowrap">
+                    {unit.label}
+                  </Label>
+                </div>
+              ))}
+            </RadioGroup>
+          </SearchField>
+        )}
+        <Button
+          type="button"
+          variant="outline"
+          disabled={loading || downloading || empty}
+          onClick={() => void download()}
+        >
+          <DownloadIcon />
+          {downloading ? '만드는 중…' : '엑셀 다운로드'}
+        </Button>
+      </SearchCard>
 
       {/* 다시 불러오는 동안 앞의 결과를 흐리게 남겨 화면이 출렁이지 않게 한다. */}
       <div className={loading ? 'opacity-50 transition-opacity' : 'transition-opacity'} aria-busy={loading}>
         {stats !== null && !empty && render(stats)}
         {empty && (loading || !error) && (
-          <p className="rounded-md border bg-card shadow-xs py-12 text-center text-sm text-muted-foreground">
+          <p className="rounded-xl border bg-card py-14 shadow-xs text-center text-sm text-muted-foreground">
             {loading ? '불러오는 중…' : '이 기간에는 기록이 없습니다.'}
           </p>
         )}

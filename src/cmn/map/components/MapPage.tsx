@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import PageHeader from '@/cmn/components/PageHeader'
 import { Alert, AlertDescription } from '@/cmn/components/ui/alert'
 import { Button } from '@/cmn/components/ui/button'
 import { Checkbox } from '@/cmn/components/ui/checkbox'
@@ -132,12 +133,10 @@ function MapPage() {
 
   return (
     <div className="flex flex-1 flex-col gap-4">
-      <div>
-        <h1 className="text-2xl font-semibold">지도</h1>
-        <p className="text-sm text-muted-foreground">
-          연속지적도를 2D와 3D로 봅니다. 참고용이며 측량이나 법적 증빙에는 쓸 수 없습니다.
-        </p>
-      </div>
+      <PageHeader
+        title="지도"
+        description="연속지적도를 2D와 3D로 봅니다. 참고용이며 측량이나 법적 증빙에는 쓸 수 없습니다."
+      />
 
       {error && (
         <Alert variant="destructive">
@@ -154,7 +153,7 @@ function MapPage() {
 
       {config?.configured && (
         <>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border bg-card p-3 shadow-xs">
             <form
               className="flex w-full gap-2 sm:w-auto"
               onSubmit={(e) => {
@@ -199,7 +198,7 @@ function MapPage() {
             )}
           </div>
 
-          <div className="relative min-h-[32rem] flex-1 overflow-hidden rounded-md border bg-muted">
+          <div className="relative min-h-[32rem] flex-1 overflow-hidden rounded-xl border bg-muted shadow-xs">
             {mode === '2d' ? (
               <Map2d
                 config={config}

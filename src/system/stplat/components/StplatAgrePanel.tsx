@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
+import ListCard, { EmptyRow } from '@/cmn/components/ListCard'
+import SearchCard, { KeywordField, PeriodField, SearchField } from '@/cmn/components/SearchCard'
+import StatusBadge from '@/cmn/components/StatusBadge'
 import { Alert, AlertDescription } from '@/cmn/components/ui/alert'
-import { Button } from '@/cmn/components/ui/button'
-import { Card, CardContent } from '@/cmn/components/ui/card'
-import { Input } from '@/cmn/components/ui/input'
-import { Label } from '@/cmn/components/ui/label'
 import {
   Select,
   SelectContent,
@@ -19,12 +18,12 @@ import {
   TableHeader,
   TableRow,
 } from '@/cmn/components/ui/table'
+import { usePageState } from '@/cmn/hooks/usePaging'
 import { formatDateTime } from '@/cmn/accesshist/utils/accessHistFormat'
 import { toDateKey } from '@/cmn/schedule/utils/calendar'
 import { fetchStplatAgres } from '@/cmn/stplat/services/stplatService'
 import type { StplatAgrePage, StplatAgreSearch, StplatRow } from '@/cmn/stplat/types/stplat'
 
-const PAGE_SIZE = 50
 /** 약관 선택란의 '전체'. Select 는 빈 문자열을 값으로 쓸 수 없다. */
 const STPLAT_ALL = 'ALL'
 
@@ -40,18 +39,23 @@ function defaultSearch(): StplatAgreSearch {
 function StplatAgrePanel({ stplats }: { stplats: StplatRow[] }) {
   const [form, setForm] = useState(defaultSearch)
   // 조회에 쓰는 조건. 조회를 눌러야 바뀐다.
-  const [query, setQuery] = useState(() => ({ search: defaultSearch(), page: 1 }))
+  const [applied, setApplied] = useState(defaultSearch)
+  const { page, size, setPage, setSize } = usePageState()
   const [data, setData] = useState<StplatAgrePage | null>(null)
+  const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
   const load = useCallback(async () => {
+    setLoading(true)
     setError('')
     try {
-      setData(await fetchStplatAgres(query.search, query.page, PAGE_SIZE))
+      setData(await fetchStplatAgres(applied, page, size))
     } catch (loadError) {
       setError(loadError instanceof Error ? loadError.message : '이력을 불러오지 못했습니다.')
+    } finally {
+      setLoading(false)
     }
-  }, [query])
+  }, [applied, page, size])
 
   // 부를 때마다 개인정보 접속이력이 남는다. 개발 모드가 effect 를 두 번 돌려도 한 번만 나가게 한 박자 미룬다.
   useEffect(() => {
@@ -59,46 +63,36 @@ function StplatAgrePanel({ stplats }: { stplats: StplatRow[] }) {
     return () => { clearTimeout(timer) }
   }, [load])
 
+  const search = (next: StplatAgreSearch) => {
+    setForm(next)
+    // 같은 조건으로 다시 눌러도 새로 읽도록 늘 새 객체를 넣는다.
+    setApplied({ ...next })
+    setPage(1)
+  }
+
   const rows = data?.content ?? []
-  const totalPages = data?.totalPages ?? 1
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {error && (
         <Alert variant="destructive">
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}
 
-      <Card>
-        <CardContent className="pt-6">
-          <form
-            className="grid items-end gap-4 md:grid-cols-2 xl:grid-cols-4"
-            onSubmit={(e) => {
-              e.preventDefault()
-              setQuery({ search: form, page: 1 })
-            }}
-          >
-            <div className="grid gap-2">
-              <Label htmlFor="agreFromDe">동의 기간 (시작)</Label>
-              <Input
-                id="agreFromDe"
-                type="date"
-                value={form.fromDe}
-                onChange={(e) => { setForm({ ...form, fromDe: e.target.value }) }}
-              />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="agreToDe">동의 기간 (종료)</Label>
-              <Input
-                id="agreToDe"
-                type="date"
-                value={form.toDe}
-                onChange={(e) => { setForm({ ...form, toDe: e.target.value }) }}
-              />
-            </div>
-            <div className="grid min-w-0 gap-2">
-              <Label htmlFor="agreStplat">약관</Label>
+      <SearchCard
+        searching={loading}
+        onSearch={() => { search(form) }}
+        onReset={() => { search(defaultSearch()) }}
+      >
+        <PeriodField
+          id="agrePeriod"
+          label="동의 기간"
+          fromDe={form.fromDe}
+          toDe={form.toDe}
+          onChange={(period) => { setForm({ ...form, ...period }) }}
+        />
+        <SearchField label="약관" htmlFor="agreStplat" className="sm:w-56">
               <Select
                 value={form.frstStplatId === '' ? STPLAT_ALL : form.frstStplatId}
                 onValueChange={(v) => { setForm({ ...form, frstStplatId: v === STPLAT_ALL ? '' : v }) }}
@@ -115,35 +109,16 @@ function StplatAgrePanel({ stplats }: { stplats: StplatRow[] }) {
                   ))}
                 </SelectContent>
               </Select>
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="agreKeyword">이름·아이디</Label>
-              <Input
-                id="agreKeyword"
-                value={form.keyword}
-                onChange={(e) => { setForm({ ...form, keyword: e.target.value }) }}
-              />
-            </div>
-            <div className="flex gap-2 md:col-span-2 xl:col-span-4">
-              <Button type="submit">조회</Button>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => {
-                  setForm(defaultSearch())
-                  setQuery({ search: defaultSearch(), page: 1 })
-                }}
-              >
-                초기화
-              </Button>
-            </div>
-          </form>
-        </CardContent>
-      </Card>
+        </SearchField>
+        <KeywordField
+          id="agreKeyword"
+          placeholder="이름·아이디"
+          value={form.keyword}
+          onChange={(keyword) => { setForm({ ...form, keyword }) }}
+        />
+      </SearchCard>
 
-      <p className="text-sm text-muted-foreground">전체 {(data?.totalCount ?? 0).toLocaleString()}건</p>
-
-      <div className="overflow-x-auto rounded-md border bg-card shadow-xs">
+      <ListCard loading={loading} paging={{ page, size, totalCount: data?.totalCount ?? 0, setPage, setSize }}>
         <Table>
           <TableHeader>
             <TableRow>
@@ -159,11 +134,7 @@ function StplatAgrePanel({ stplats }: { stplats: StplatRow[] }) {
           </TableHeader>
           <TableBody>
             {rows.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={8} className="text-center text-muted-foreground">
-                  {data ? '조건에 맞는 이력이 없습니다.' : '불러오는 중…'}
-                </TableCell>
-              </TableRow>
+              <EmptyRow colSpan={8}>{loading ? '불러오는 중…' : '조건에 맞는 이력이 없습니다.'}</EmptyRow>
             )}
             {rows.map((row) => (
               <TableRow key={row.stplatAgreId} className="whitespace-nowrap">
@@ -171,7 +142,9 @@ function StplatAgrePanel({ stplats }: { stplats: StplatRow[] }) {
                 <TableCell>{row.stplatNm}</TableCell>
                 <TableCell>v{row.verNo}</TableCell>
                 <TableCell>{row.esntl ? '필수' : '선택'}</TableCell>
-                <TableCell>{row.agreed ? '동의' : '동의 안 함'}</TableCell>
+                <TableCell>
+                  <StatusBadge tone={row.agreed ? 'success' : 'neutral'}>{row.agreed ? '동의' : '동의 안 함'}</StatusBadge>
+                </TableCell>
                 <TableCell>{row.loginId}</TableCell>
                 <TableCell>{row.userNm}</TableCell>
                 <TableCell>{row.agreIp ?? '-'}</TableCell>
@@ -179,29 +152,7 @@ function StplatAgrePanel({ stplats }: { stplats: StplatRow[] }) {
             ))}
           </TableBody>
         </Table>
-      </div>
-
-      {totalPages > 1 && (
-        <div className="flex items-center justify-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={query.page <= 1}
-            onClick={() => { setQuery({ ...query, page: query.page - 1 }) }}
-          >
-            이전
-          </Button>
-          <span className="text-sm text-muted-foreground">{query.page} / {totalPages}</span>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={query.page >= totalPages}
-            onClick={() => { setQuery({ ...query, page: query.page + 1 }) }}
-          >
-            다음
-          </Button>
-        </div>
-      )}
+      </ListCard>
     </div>
   )
 }

@@ -44,4 +44,6 @@ export const CODE_ID = {
   APRV_RSLT: 'APRV_RSLT',
   /** 문의상태 */
   INQRY_STTS: 'INQRY_STTS',
+  /** 공지유형 (일반·긴급) */
+  NTC_TY: 'NTC_TY',
 } as const

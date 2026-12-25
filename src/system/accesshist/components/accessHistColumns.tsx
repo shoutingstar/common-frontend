@@ -5,6 +5,7 @@ import {
   type PrvcAccessHist,
 } from '@/cmn/accesshist/types/accessHist'
 import { formatDateTime } from '@/cmn/accesshist/utils/accessHistFormat'
+import StatusBadge from '@/cmn/components/StatusBadge'
 import type { HistColumn } from '@/system/accesshist/components/AccessHistPanel'
 import PrvcTargetCell from '@/system/accesshist/components/PrvcTargetCell'
 
@@ -13,7 +14,7 @@ import PrvcTargetCell from '@/system/accesshist/components/PrvcTargetCell'
  * 순번은 AccessHistPanel 이 붙인다.
  */
 
-export const MONO = 'font-mono text-sm'
+export const MONO = 'font-mono text-xs'
 export const MUTED = 'text-muted-foreground'
 
 /** 세 이력에 똑같이 들어 있는 접속자 정보. */
@@ -35,9 +36,9 @@ const accessorColumns = <T extends Accessor>(group?: string): HistColumn<T>[] =>
   { group, header: '접속지 IP', className: MONO, render: (h) => h.accessIp ?? '-' },
 ]
 
-/** 실패만 붉게 보여 준다. */
+/** 처리결과 표지. */
 export const rslt = (code: string, label: string) => (
-  <span className={code === HIST_RSLT.FAIL ? 'text-destructive' : undefined}>{label}</span>
+  <StatusBadge tone={code === HIST_RSLT.FAIL ? 'danger' : 'success'}>{label}</StatusBadge>
 )
 
 export const loginColumns: HistColumn<LoginHist>[] = [

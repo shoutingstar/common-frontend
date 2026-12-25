@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
+import ListCard, { EmptyRow } from '@/cmn/components/ListCard'
+import PageHeader from '@/cmn/components/PageHeader'
+import SearchCard, { KeywordField, SearchField } from '@/cmn/components/SearchCard'
 import { Alert, AlertDescription } from '@/cmn/components/ui/alert'
-import { Button } from '@/cmn/components/ui/button'
-import { Card, CardContent } from '@/cmn/components/ui/card'
-import { Input } from '@/cmn/components/ui/input'
-import { Label } from '@/cmn/components/ui/label'
 import {
   Select,
   SelectContent,
@@ -19,6 +18,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/cmn/components/ui/table'
+import { usePageState } from '@/cmn/hooks/usePaging'
 import { useCodeNames } from '@/cmn/code/hooks/useCodeNames'
 import { CODE_ID } from '@/cmn/code/types/code'
 import { formatDateTime } from '@/cmn/accesshist/utils/accessHistFormat'
@@ -26,8 +26,6 @@ import InquiryStatusBadge from '@/cmn/inquiry/components/InquiryStatusBadge'
 import { fetchInquiries, fetchInquiry } from '@/cmn/inquiry/services/inquiryService'
 import type { Inquiry, InquiryPageData, InquirySearch } from '@/cmn/inquiry/types/inquiry'
 import InquiryAnswerDialog from '@/system/inquiry/components/InquiryAnswerDialog'
-
-const PAGE_SIZE = 20
 
 /** 선택란에서 '전체'를 가리키는 값. Radix Select 는 빈 문자열을 값으로 받지 않는다. */
 const SEARCH_ALL = 'ALL'
@@ -40,7 +38,7 @@ function InquiryManagePage() {
   // 입력 중인 조건과 조회에 쓴 조건을 따로 둔다. 조회 버튼을 눌러야 다시 읽는다.
   const [search, setSearch] = useState<InquirySearch>(EMPTY_SEARCH)
   const [applied, setApplied] = useState<InquirySearch>(EMPTY_SEARCH)
-  const [page, setPage] = useState(1)
+  const { page, size, setPage, setSize } = usePageState()
   const [data, setData] = useState<InquiryPageData | null>(null)
   const [opened, setOpened] = useState<Inquiry | null>(null)
   const [loading, setLoading] = useState(true)
@@ -50,13 +48,13 @@ function InquiryManagePage() {
   const load = useCallback(async () => {
     setLoading(true)
     try {
-      setData(await fetchInquiries(applied, page, PAGE_SIZE))
+      setData(await fetchInquiries(applied, page, size))
     } catch (loadError) {
       setError(loadError instanceof Error ? loadError.message : '문의를 불러오지 못했습니다.')
     } finally {
       setLoading(false)
     }
-  }, [applied, page])
+  }, [applied, page, size])
 
   useEffect(() => {
     void load()
@@ -85,16 +83,13 @@ function InquiryManagePage() {
   }
 
   const rows = data?.content ?? []
-  const totalPages = data?.totalPages ?? 1
 
   return (
-    <div className="grid gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold">문의관리</h1>
-        <p className="text-sm text-muted-foreground">
-          사용자가 올린 문의에 답변합니다. 답변을 기다리는 문의가 먼저 나옵니다.
-        </p>
-      </div>
+    <div className="space-y-5">
+      <PageHeader
+        title="문의관리"
+        description="사용자가 올린 문의에 답변합니다. 답변을 기다리는 문의가 먼저 나옵니다."
+      />
 
       {error && (
         <Alert variant="destructive">
@@ -107,17 +102,12 @@ function InquiryManagePage() {
         </Alert>
       )}
 
-      <Card>
-        <CardContent className="pt-6">
-          <form
-            className="grid items-end gap-4 md:grid-cols-[1fr_2fr_auto]"
-            onSubmit={(e) => {
-              e.preventDefault()
-              runSearch(search)
-            }}
-          >
-            <div className="grid gap-2">
-              <Label htmlFor="searchStatus">상태</Label>
+      <SearchCard
+        searching={loading}
+        onSearch={() => { runSearch(search) }}
+        onReset={() => { runSearch(EMPTY_SEARCH) }}
+      >
+        <SearchField label="상태" htmlFor="searchStatus" className="sm:w-36">
               <Select
                 value={search.prcsSttsCd === '' ? SEARCH_ALL : search.prcsSttsCd}
                 onValueChange={(v) => { setSearch({ ...search, prcsSttsCd: v === SEARCH_ALL ? '' : v }) }}
@@ -132,34 +122,16 @@ function InquiryManagePage() {
                   ))}
                 </SelectContent>
               </Select>
-            </div>
+        </SearchField>
+        <KeywordField
+          id="keyword"
+          placeholder="제목·이름·아이디"
+          value={search.keyword}
+          onChange={(keyword) => { setSearch({ ...search, keyword }) }}
+        />
+      </SearchCard>
 
-            <div className="grid gap-2">
-              <Label htmlFor="keyword">제목·이름·아이디</Label>
-              <Input
-                id="keyword"
-                value={search.keyword}
-                maxLength={50}
-                onChange={(e) => { setSearch({ ...search, keyword: e.target.value }) }}
-              />
-            </div>
-
-            <div className="flex gap-2">
-              <Button type="submit" disabled={loading}>조회</Button>
-              <Button type="button" variant="outline" onClick={() => { runSearch(EMPTY_SEARCH) }}>
-                초기화
-              </Button>
-            </div>
-          </form>
-        </CardContent>
-      </Card>
-
-      <div className="grid min-w-0 gap-3">
-        <span className="text-sm text-muted-foreground">
-          전체 {(data?.totalCount ?? 0).toLocaleString()}건
-        </span>
-
-        <div className="overflow-x-auto rounded-md border bg-card shadow-xs">
+      <ListCard loading={loading} paging={{ page, size, totalCount: data?.totalCount ?? 0, setPage, setSize }}>
           <Table>
             <TableHeader>
               <TableRow>
@@ -173,11 +145,7 @@ function InquiryManagePage() {
             </TableHeader>
             <TableBody>
               {rows.length === 0 && (
-                <TableRow>
-                  <TableCell colSpan={6} className="text-center text-muted-foreground">
-                    {loading ? '불러오는 중…' : '조건에 맞는 문의가 없습니다.'}
-                  </TableCell>
-                </TableRow>
+                <EmptyRow colSpan={6}>{loading ? '불러오는 중…' : '조건에 맞는 문의가 없습니다.'}</EmptyRow>
               )}
               {rows.map((row) => (
                 <TableRow key={row.inqryId}>
@@ -201,29 +169,8 @@ function InquiryManagePage() {
                 </TableRow>
               ))}
             </TableBody>
-          </Table>
-        </div>
-
-        <div className="flex items-center justify-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={loading || page <= 1}
-            onClick={() => { setPage(page - 1) }}
-          >
-            이전
-          </Button>
-          <span className="text-sm text-muted-foreground">{page} / {totalPages}</span>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={loading || page >= totalPages}
-            onClick={() => { setPage(page + 1) }}
-          >
-            다음
-          </Button>
-        </div>
-      </div>
+        </Table>
+      </ListCard>
 
       {opened && (
         <InquiryAnswerDialog

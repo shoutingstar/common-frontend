@@ -1,5 +1,13 @@
 import { api } from '@/cmn/services/apiClient'
-import type { Bbs, BbsPageData, BbsRequest, Board } from '@/cmn/bbs/types/bbs'
+import {
+  NOTICE,
+  type Bbs,
+  type BbsPageData,
+  type BbsRequest,
+  type BbsSearch,
+  type Board,
+  type NoticePopup,
+} from '@/cmn/bbs/types/bbs'
 
 /** 게시판 API. 어느 게시판인지는 board 로 넘긴다. */
 
@@ -13,11 +21,15 @@ const toForm = (request: BbsRequest, files: File[]) => {
   return form
 }
 
-export const fetchBbsList = (board: Board, keyword: string, page: number, size: number) => {
+export const fetchBbsList = (board: Board, search: BbsSearch, page: number, size: number) => {
   const params = new URLSearchParams({ page: String(page), size: String(size) })
-  if (keyword.trim()) params.set('keyword', keyword.trim())
+  if (search.keyword.trim()) params.set('keyword', search.keyword.trim())
+  if (search.ntcTyCd) params.set('ntcTyCd', search.ntcTyCd)
   return api.get<BbsPageData>(`${board.api}?${params.toString()}`)
 }
+
+/** 오늘 메인화면에 띄울 공지. 긴급이 먼저 온다. */
+export const fetchNoticePopups = () => api.get<NoticePopup[]>(`${NOTICE.api}/popups`)
 
 /** 글을 열어 본다. 부를 때마다 조회수가 오른다. */
 export const fetchBbs = (board: Board, bbsId: number) => api.get<Bbs>(onePath(board, bbsId))

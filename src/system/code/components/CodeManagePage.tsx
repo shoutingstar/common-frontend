@@ -1,4 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import ListCard, { EmptyRow } from '@/cmn/components/ListCard'
+import PageHeader from '@/cmn/components/PageHeader'
+import SearchCard, { KeywordField, SearchField } from '@/cmn/components/SearchCard'
+import StatusBadge, { UseYnBadge } from '@/cmn/components/StatusBadge'
+import UseYnSelect, { USE_YN_ALL } from '@/cmn/components/UseYnSelect'
+import { PlusIcon } from '@/cmn/components/icons'
 import { Alert, AlertDescription } from '@/cmn/components/ui/alert'
 import { Button } from '@/cmn/components/ui/button'
 import {
@@ -20,6 +26,8 @@ import {
   updateCodeDetail,
 } from '@/cmn/code/services/codeService'
 import type { Code, CodeDetail } from '@/cmn/code/types/code'
+import { useClientPaging } from '@/cmn/hooks/usePaging'
+import { matchesKeyword } from '@/cmn/utils/search'
 import CodeDialog from '@/system/code/components/CodeDialog'
 
 /** 열려 있는 모달. target 이 null 이면 새로 등록한다. */
@@ -27,7 +35,7 @@ type OpenDialog =
   | { kind: 'code'; target: Code | null }
   | { kind: 'detail'; code: Code; target: CodeDetail | null }
 
-const ynLabel = (useYn: string) => (useYn === 'Y' ? '사용' : '미사용')
+const emptySearch = { keyword: '', useYn: USE_YN_ALL }
 
 const messageOf = (error: unknown, fallback: string) =>
   error instanceof Error ? error.message : fallback
@@ -42,15 +50,23 @@ function CodeManagePage() {
   const [codes, setCodes] = useState<Code[]>([])
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [details, setDetails] = useState<CodeDetail[]>([])
+  const [search, setSearch] = useState(emptySearch)
   const [loading, setLoading] = useState(true)
   const [dialog, setDialog] = useState<OpenDialog | null>(null)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
 
-  /** 방금 등록한 코드. 목록 아래쪽에 붙어도 보이게 그 줄로 옮겨 준다. */
+  /** 방금 등록한 코드. 목록 뒤쪽에 붙어도 보이게 그 줄이 있는 쪽으로 옮겨 준다. */
   const createdId = useRef<string | null>(null)
 
   const selected = codes.find((code) => code.codeId === selectedId) ?? null
+
+  const found = codes.filter(
+    (code) => matchesKeyword(search.keyword, code.codeId, code.codeNm, code.codeDc)
+      && (search.useYn === USE_YN_ALL || code.useYn === search.useYn),
+  )
+  const { rows: codeRows, paging } = useClientPaging(found, JSON.stringify(search))
+  const { rows: detailRows, paging: detailPaging } = useClientPaging(details, selectedId ?? '')
 
   const loadCodes = useCallback(async () => {
     try {
@@ -72,8 +88,11 @@ function CodeManagePage() {
 
   useEffect(() => {
     if (createdId.current === null) return
-    document.getElementById(`code-${createdId.current}`)?.scrollIntoView({ block: 'nearest' })
+    const index = codes.findIndex((code) => code.codeId === createdId.current)
     createdId.current = null
+    if (index >= 0) paging.setPage(Math.floor(index / paging.size) + 1)
+    // 목록을 새로 받았을 때만 옮긴다. 쪽을 넘길 때마다 되돌아가면 안 된다.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [codes])
 
   // 빠르게 옮겨 누르면 늦게 온 앞의 응답이 덮을 수 있어, 지금 고른 것의 응답만 받는다.
@@ -137,13 +156,11 @@ function CodeManagePage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold">공통코드관리</h1>
-        <p className="text-sm text-muted-foreground">
-          공통코드를 고르면 아래에 상세코드가 나옵니다. 시스템 코드는 이름·설명·정렬순서만 고칠 수 있습니다.
-        </p>
-      </div>
+    <div className="space-y-5">
+      <PageHeader
+        title="공통코드관리"
+        description="공통코드를 고르면 아래에 상세코드가 나옵니다. 시스템 코드는 이름·설명·정렬순서만 고칠 수 있습니다."
+      />
 
       {error && (
         <Alert variant="destructive">
@@ -156,15 +173,33 @@ function CodeManagePage() {
         </Alert>
       )}
 
-      <section className="space-y-3" aria-label="공통코드">
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="font-semibold">
-            공통코드 <span className="text-sm font-normal text-muted-foreground">{codes.length}건</span>
-          </h2>
-          <Button size="sm" onClick={() => { open({ kind: 'code', target: null }) }}>공통코드 등록</Button>
-        </div>
-        {/* 코드가 늘어도 아래 상세코드가 멀어지지 않게 높이를 묶고 안에서 넘긴다. */}
-        <div className="rounded-md border bg-card shadow-xs *:data-[slot=table-container]:max-h-96 *:data-[slot=table-container]:overflow-auto">
+      <SearchCard onReset={() => { setSearch(emptySearch) }}>
+        <SearchField label="사용여부" htmlFor="searchUseYn" className="sm:w-36">
+          <UseYnSelect
+            id="searchUseYn"
+            withAll
+            value={search.useYn}
+            onChange={(useYn) => { setSearch({ ...search, useYn }) }}
+          />
+        </SearchField>
+        <KeywordField
+          id="searchKeyword"
+          placeholder="코드ID·코드명·설명"
+          value={search.keyword}
+          onChange={(keyword) => { setSearch({ ...search, keyword }) }}
+        />
+      </SearchCard>
+
+      <ListCard
+        title="공통코드"
+        paging={paging}
+        actions={(
+          <Button size="sm" onClick={() => { open({ kind: 'code', target: null }) }}>
+            <PlusIcon />
+            공통코드 등록
+          </Button>
+        )}
+      >
           <Table>
             <TableHeader>
               <TableRow>
@@ -172,29 +207,28 @@ function CodeManagePage() {
                 <TableHead>코드명</TableHead>
                 <TableHead>설명</TableHead>
                 <TableHead>구분</TableHead>
-                <TableHead>상세</TableHead>
-                <TableHead>순서</TableHead>
-                <TableHead>사용</TableHead>
-                <TableHead>관리</TableHead>
+                <TableHead className="text-right">상세코드</TableHead>
+                <TableHead className="text-right">정렬순서</TableHead>
+                <TableHead className="text-center">사용여부</TableHead>
+                <TableHead className="text-right">관리</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {codes.length === 0 && (
-                <TableRow>
-                  <TableCell colSpan={8} className="text-center text-muted-foreground">
-                    {loading ? '불러오는 중…' : '등록된 공통코드가 없습니다.'}
-                  </TableCell>
-                </TableRow>
+              {codeRows.length === 0 && (
+                <EmptyRow colSpan={8}>
+                  {loading
+                    ? '불러오는 중…'
+                    : codes.length === 0 ? '등록된 공통코드가 없습니다.' : '검색 결과가 없습니다.'}
+                </EmptyRow>
               )}
-              {codes.map((code) => (
+              {codeRows.map((code) => (
                 <TableRow
                   key={code.codeId}
-                  id={`code-${code.codeId}`}
                   data-state={code.codeId === selectedId ? 'selected' : undefined}
                   className="cursor-pointer"
                   onClick={() => { select(code.codeId) }}
                 >
-                  <TableCell className="font-mono text-sm">{code.codeId}</TableCell>
+                  <TableCell className="font-mono text-xs">{code.codeId}</TableCell>
                   <TableCell>
                     {/* 줄을 눌러도 되지만, 키보드로도 고를 수 있게 버튼으로 둔다. */}
                     <button
@@ -206,24 +240,26 @@ function CodeManagePage() {
                     </button>
                   </TableCell>
                   <TableCell>
-                    <span className="block max-w-40 truncate text-muted-foreground" title={code.codeDc ?? undefined}>
+                    <span className="block max-w-72 truncate text-muted-foreground" title={code.codeDc ?? undefined}>
                       {code.codeDc ?? '-'}
                     </span>
                   </TableCell>
-                  <TableCell>{code.system ? '시스템' : '일반'}</TableCell>
-                  <TableCell className="tabular-nums">{code.detailCnt}</TableCell>
-                  <TableCell className="tabular-nums">{code.codeOrdr}</TableCell>
-                  <TableCell>{ynLabel(code.useYn)}</TableCell>
+                  <TableCell>
+                    <StatusBadge tone={code.system ? 'primary' : 'neutral'}>{code.system ? '시스템' : '일반'}</StatusBadge>
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums">{code.detailCnt}</TableCell>
+                  <TableCell className="text-right tabular-nums">{code.codeOrdr}</TableCell>
+                  <TableCell className="text-center"><UseYnBadge useYn={code.useYn} /></TableCell>
                   <TableCell>
                     {/* 관리 버튼을 누를 때는 줄이 골라지지 않게 한다. */}
-                    <div className="flex gap-2" onClick={(e) => { e.stopPropagation() }}>
+                    <div className="flex justify-end gap-1" onClick={(e) => { e.stopPropagation() }}>
                       <Button size="sm" variant="outline" onClick={() => { open({ kind: 'code', target: code }) }}>
                         수정
                       </Button>
                       {!code.system && (
                         <Button
                           size="sm"
-                          variant="outline"
+                          variant="ghost"
                           disabled={code.detailCnt > 0}
                           title={code.detailCnt > 0 ? '상세코드를 먼저 지워야 합니다.' : undefined}
                           onClick={() => void removeCode(code)}
@@ -237,60 +273,59 @@ function CodeManagePage() {
               ))}
             </TableBody>
           </Table>
-        </div>
-      </section>
+      </ListCard>
 
       {selected && (
-        <section className="space-y-3" aria-label="상세코드">
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="font-semibold">
+        <ListCard
+          title={(
+            <>
               상세코드{' '}
-              <span className="text-sm font-normal text-muted-foreground">
-                {selected.codeNm} ({selected.codeId}) · {selected.detailCnt}건
-              </span>
-            </h2>
+              <span className="text-sm font-normal text-muted-foreground">{selected.codeNm} ({selected.codeId})</span>
+            </>
+          )}
+          paging={detailPaging}
+          actions={(
             <Button
               size="sm"
               disabled={selected.system}
               title={selected.system ? '프로그램이 쓰는 코드라 상세코드를 더할 수 없습니다.' : undefined}
               onClick={() => { open({ kind: 'detail', code: selected, target: null }) }}
             >
+              <PlusIcon />
               상세코드 등록
             </Button>
-          </div>
-          <div className="overflow-x-auto rounded-md border bg-card shadow-xs">
+          )}
+        >
             <Table>
               <TableHeader>
                 <TableRow>
                   <TableHead>상세코드</TableHead>
                   <TableHead>상세코드명</TableHead>
                   <TableHead>설명</TableHead>
-                  <TableHead>순서</TableHead>
-                  <TableHead>사용</TableHead>
-                  <TableHead>관리</TableHead>
+                  <TableHead className="text-right">정렬순서</TableHead>
+                  <TableHead className="text-center">사용여부</TableHead>
+                  <TableHead className="text-right">관리</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {details.length === 0 && (
-                  <TableRow>
-                    <TableCell colSpan={6} className="text-center text-muted-foreground">
-                      {selected.detailCnt > 0 ? '불러오는 중…' : '등록된 상세코드가 없습니다.'}
-                    </TableCell>
-                  </TableRow>
+                {detailRows.length === 0 && (
+                  <EmptyRow colSpan={6}>
+                    {selected.detailCnt > 0 ? '불러오는 중…' : '등록된 상세코드가 없습니다.'}
+                  </EmptyRow>
                 )}
-                {details.map((detail) => (
+                {detailRows.map((detail) => (
                   <TableRow key={detail.dtlCd}>
-                    <TableCell className="font-mono text-sm">{detail.dtlCd}</TableCell>
+                    <TableCell className="font-mono text-xs">{detail.dtlCd}</TableCell>
                     <TableCell className="font-medium">{detail.dtlNm}</TableCell>
                     <TableCell>
-                      <span className="block max-w-60 truncate text-muted-foreground" title={detail.dtlDc ?? undefined}>
+                      <span className="block max-w-72 truncate text-muted-foreground" title={detail.dtlDc ?? undefined}>
                         {detail.dtlDc ?? '-'}
                       </span>
                     </TableCell>
-                    <TableCell className="tabular-nums">{detail.dtlOrdr}</TableCell>
-                    <TableCell>{ynLabel(detail.useYn)}</TableCell>
+                    <TableCell className="text-right tabular-nums">{detail.dtlOrdr}</TableCell>
+                    <TableCell className="text-center"><UseYnBadge useYn={detail.useYn} /></TableCell>
                     <TableCell>
-                      <div className="flex gap-2">
+                      <div className="flex justify-end gap-1">
                         <Button
                           size="sm"
                           variant="outline"
@@ -299,7 +334,7 @@ function CodeManagePage() {
                           수정
                         </Button>
                         {!selected.system && (
-                          <Button size="sm" variant="outline" onClick={() => void removeDetail(detail)}>
+                          <Button size="sm" variant="ghost" onClick={() => void removeDetail(detail)}>
                             삭제
                           </Button>
                         )}
@@ -309,8 +344,7 @@ function CodeManagePage() {
                 ))}
               </TableBody>
             </Table>
-          </div>
-        </section>
+        </ListCard>
       )}
 
       {dialog?.kind === 'code' && (
@@ -342,6 +376,7 @@ function CodeManagePage() {
               // 이어서 상세코드를 넣을 수 있게 새로 만든 코드를 골라 둔다.
               setDetails([])
               setSelectedId(form.cd)
+              setSearch(emptySearch)
               createdId.current = form.cd
             }
             setDialog(null)

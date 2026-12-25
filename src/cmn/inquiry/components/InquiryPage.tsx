@@ -1,4 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
+import ListCard, { EmptyRow } from '@/cmn/components/ListCard'
+import PageHeader from '@/cmn/components/PageHeader'
+import { PlusIcon } from '@/cmn/components/icons'
 import { Alert, AlertDescription } from '@/cmn/components/ui/alert'
 import { Button } from '@/cmn/components/ui/button'
 import {
@@ -17,6 +20,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/cmn/components/ui/table'
+import { usePageState } from '@/cmn/hooks/usePaging'
 import { formatDateTime } from '@/cmn/accesshist/utils/accessHistFormat'
 import InquiryContent from '@/cmn/inquiry/components/InquiryContent'
 import InquiryFormDialog from '@/cmn/inquiry/components/InquiryFormDialog'
@@ -29,13 +33,10 @@ import {
 } from '@/cmn/inquiry/services/inquiryService'
 import type { Inquiry, InquiryPageData } from '@/cmn/inquiry/types/inquiry'
 
-/** 한 쪽에 보여 줄 건수. */
-const PAGE_SIZE = 20
-
 /** 문의하기 화면. 내가 쓴 문의와 답변만 보인다. */
 function InquiryPage() {
   const [data, setData] = useState<InquiryPageData | null>(null)
-  const [page, setPage] = useState(1)
+  const { page, size, setPage, setSize } = usePageState()
   /** 열어 본 문의 */
   const [opened, setOpened] = useState<Inquiry | null>(null)
   /** 열려 있는 입력 모달. inquiry 가 null 이면 새로 쓴다. */
@@ -46,13 +47,13 @@ function InquiryPage() {
 
   const load = useCallback(async () => {
     try {
-      setData(await fetchMyInquiries(page, PAGE_SIZE))
+      setData(await fetchMyInquiries(page, size))
     } catch (loadError) {
       setError(loadError instanceof Error ? loadError.message : '문의를 불러오지 못했습니다.')
     } finally {
       setLoading(false)
     }
-  }, [page])
+  }, [page, size])
 
   useEffect(() => {
     void load()
@@ -88,19 +89,13 @@ function InquiryPage() {
   }
 
   const rows = data?.content ?? []
-  const totalPages = data?.totalPages ?? 1
 
   return (
-    <div className="grid gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold">문의하기</h1>
-          <p className="text-sm text-muted-foreground">
-            관리자에게 문의하고 답변을 확인합니다. 본인과 관리자만 볼 수 있습니다.
-          </p>
-        </div>
-        <Button onClick={() => { clearMessages(); setForm({ inquiry: null }) }}>문의 등록</Button>
-      </div>
+    <div className="space-y-5">
+      <PageHeader
+        title="문의하기"
+        description="관리자에게 문의하고 답변을 확인합니다. 본인과 관리자만 볼 수 있습니다."
+      />
 
       {error && (
         <Alert variant="destructive">
@@ -113,8 +108,16 @@ function InquiryPage() {
         </Alert>
       )}
 
-      <div className="grid min-w-0 gap-3">
-        <div className="overflow-x-auto rounded-md border bg-card shadow-xs">
+      <ListCard
+        loading={loading}
+        paging={{ page, size, totalCount: data?.totalCount ?? 0, setPage, setSize }}
+        actions={(
+          <Button size="sm" onClick={() => { clearMessages(); setForm({ inquiry: null }) }}>
+            <PlusIcon />
+            문의 등록
+          </Button>
+        )}
+      >
           <Table>
             <TableHeader>
               <TableRow>
@@ -126,11 +129,7 @@ function InquiryPage() {
             </TableHeader>
             <TableBody>
               {rows.length === 0 && (
-                <TableRow>
-                  <TableCell colSpan={4} className="text-center text-muted-foreground">
-                    {loading ? '불러오는 중…' : '등록한 문의가 없습니다.'}
-                  </TableCell>
-                </TableRow>
+                <EmptyRow colSpan={4}>{loading ? '불러오는 중…' : '등록한 문의가 없습니다.'}</EmptyRow>
               )}
               {rows.map((row) => (
                 <TableRow key={row.inqryId}>
@@ -152,26 +151,8 @@ function InquiryPage() {
                 </TableRow>
               ))}
             </TableBody>
-          </Table>
-        </div>
-
-        {totalPages > 1 && (
-          <div className="flex items-center justify-center gap-2">
-            <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => { setPage(page - 1) }}>
-              이전
-            </Button>
-            <span className="text-sm text-muted-foreground">{page} / {totalPages}</span>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={page >= totalPages}
-              onClick={() => { setPage(page + 1) }}
-            >
-              다음
-            </Button>
-          </div>
-        )}
-      </div>
+        </Table>
+      </ListCard>
 
       {opened && (
         <Dialog open onOpenChange={(next) => { if (!next) setOpened(null) }}>

@@ -11,6 +11,7 @@ import {
 } from '@/cmn/components/ui/dialog'
 import { formatDateTime, saveBlob } from '@/cmn/accesshist/utils/accessHistFormat'
 import { downloadBbsFile } from '@/cmn/bbs/services/bbsService'
+import NoticeTypeBadge from '@/cmn/bbs/components/NoticeTypeBadge'
 import type { Bbs, BbsFile, Board } from '@/cmn/bbs/types/bbs'
 import { formatFileSize } from '@/cmn/bbs/utils/fileSize'
 
@@ -44,10 +45,14 @@ function BbsDetailDialog({ board, bbs, onClose, onEdit, onDelete }: Props) {
     <Dialog open onOpenChange={(open) => { if (!open) onClose() }}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle className="pr-6 wrap-anywhere">{bbs.bbsSj}</DialogTitle>
+          <DialogTitle className="flex items-start gap-2 leading-snug wrap-anywhere">
+            {board.adminOnly && <NoticeTypeBadge ntcTyCd={bbs.ntcTyCd} ntcTyNm={bbs.ntcTyNm} />}
+            {bbs.bbsSj}
+          </DialogTitle>
           <DialogDescription>
             {bbs.userNm} · {formatDateTime(bbs.regDt)}
             {bbs.updDt && ` (수정 ${formatDateTime(bbs.updDt)})`} · 조회 {bbs.inqireCo.toLocaleString()}
+            {bbs.editable && bbs.popup && ` · 팝업 ${bbs.popupBgngDe ?? ''} ~ ${bbs.popupEndDe ?? ''}`}
           </DialogDescription>
         </DialogHeader>
 

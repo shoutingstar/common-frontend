@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import PageHeader from '@/cmn/components/PageHeader'
 import { Alert, AlertDescription } from '@/cmn/components/ui/alert'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/cmn/components/ui/tabs'
 import type { AuthUser } from '@/cmn/login/types/auth'
@@ -56,13 +57,11 @@ function MenuManagePage() {
   const showError = useCallback((message: string) => { setError(message) }, [])
 
   return (
-    <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold">메뉴관리</h1>
-        <p className="text-sm text-muted-foreground">
-          메뉴 계층과 화면(프로그램)을 등록하고, 권한별로 보이는 메뉴를 지정한다.
-        </p>
-      </div>
+    <div className="space-y-5">
+      <PageHeader
+        title="메뉴관리"
+        description="메뉴 계층과 화면(프로그램)을 등록하고, 권한별로 보이는 메뉴를 지정합니다."
+      />
 
       {error && (
         <Alert variant="destructive">

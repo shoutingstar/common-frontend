@@ -94,7 +94,9 @@ frontend/
 | `cmn/login/types/auth.ts` | `AuthUser`, `LoginRequest`, `SignupRequest`, `IdCheckResponse` |
 | `cmn/login/utils/password.ts` | 비밀번호 규칙 (서버 PasswordPolicy 와 같은 기준) |
 | `cmn/login/utils/postcode.ts` | 카카오 우편번호 스크립트 로딩·embed 헬퍼 |
-| `cmn/layout/components/AppLayout.tsx` | 좌측 사이드바에 내 메뉴를 그리는 공통 틀 |
+| `cmn/layout/components/AppLayout.tsx` | 사이드바(내 메뉴)·헤더(현재 위치)를 그리는 공통 틀. 좁은 화면에서는 메뉴를 접는다 |
+| `cmn/layout/utils/menuIcons.ts` | 화면 경로 → 메뉴 아이콘 |
+| `cmn/layout/utils/menuPath.ts` | 메뉴 트리에서 현재 위치와 바로가기를 찾는 헬퍼 |
 | `cmn/menu/services/menuService.ts` | 내 메뉴 조회 (사이드바용) |
 | `cmn/menu/types/menu.ts` | `MenuNode`, `Program`, `Authority` 등 |
 | `cmn/user/components/MyPage.tsx` | 마이페이지 (내 정보 / 비밀번호 변경 탭) |
@@ -111,7 +113,10 @@ frontend/
 | `cmn/inquiry/types/inquiry.ts` | `Inquiry`, `InquiryRow`, `InquiryRequest`, `INQUIRY_STATUS` |
 | `cmn/bbs/components/BbsPage.tsx` | 게시판 화면 (검색, 목록). `board` 로 어느 게시판인지 받는다 |
 | `cmn/bbs/components/BbsDetailDialog.tsx` | 글 읽기 모달 (첨부파일 내려받기) |
-| `cmn/bbs/components/BbsFormDialog.tsx` | 글 등록·수정 모달 (첨부파일 고르기) |
+| `cmn/bbs/components/BbsFormDialog.tsx` | 글 등록·수정 모달 (공지유형, 팝업 기간, 첨부파일 고르기) |
+| `cmn/bbs/components/NoticePopups.tsx` | 메인화면 공지 팝업 |
+| `cmn/bbs/components/NoticeTypeBadge.tsx` | 긴급·일반 표지 |
+| `cmn/bbs/utils/hiddenPopups.ts` | '오늘 하루 보지 않기'로 닫은 팝업 기억 |
 | `cmn/bbs/services/bbsService.ts` | 게시글 조회·등록·수정·삭제, 첨부파일 내려받기 |
 | `cmn/bbs/types/bbs.ts` | `Bbs`, `BbsRow`, 게시판 설정(`NOTICE`, `FREE_BOARD`), 첨부 기준 |
 | `cmn/bbs/utils/fileSize.ts` | 파일 크기 표시 |
@@ -132,7 +137,7 @@ frontend/
 | `cmn/code/hooks/useCodeNames.ts` | 선택란에 늘어놓을 공통코드 이름 |
 | `cmn/code/services/codeService.ts` | 공통코드·상세코드 조회·등록·수정·삭제, 이름 조회 |
 | `cmn/code/types/code.ts` | `Code`, `CodeDetail`, `CodeName`, `CODE_ID` |
-| `cmn/health/components/HealthCard.tsx` | 백엔드 연결 상태 카드 |
+| `cmn/health/components/HealthCard.tsx` | 메인화면의 백엔드 연결 상태 한 줄 |
 | `cmn/health/services/healthService.ts` | `GET /api/health` 호출 |
 | `cmn/health/types/health.ts` | `Health` 타입 |
 | `cmn/schedule/components/SchedulePage.tsx` | 일정관리 화면 (월 달력 + 선택한 날 패널) |
@@ -159,13 +164,21 @@ frontend/
 | 경로 | 내용 |
 | --- | --- |
 | `cmn/components/ui/` | shadcn/ui 컴포넌트 (button, input, label, card, alert, tabs, table, select, checkbox, radio-group, textarea, dialog, popover) |
-| `cmn/components/icons.tsx` | shadcn 이 쓰는 아이콘. lucide-react 대신 직접 그렸다 |
+| `cmn/components/PageHeader.tsx` | 화면 제목과 설명 |
+| `cmn/components/SearchCard.tsx` | 목록 위 검색바 (`SearchField`, `PeriodField`, `KeywordField`) |
+| `cmn/components/ListCard.tsx` | 목록 상자 (건수, 등록 버튼, 줄 수 선택, 쪽 번호), 빈 줄 `EmptyRow` |
+| `cmn/components/Pagination.tsx` | 쪽 번호. `ListCard` 가 쓴다 |
+| `cmn/components/FormDialog.tsx` | 등록·수정 모달과 입력 칸 `FormField` |
+| `cmn/components/StatusBadge.tsx` | 상태 표지, 사용여부 표지 `UseYnBadge` |
+| `cmn/components/UseYnSelect.tsx` | 사용여부 선택란 |
+| `cmn/hooks/usePaging.ts` | 쪽 넘김 상태 (`usePageState`, `useClientPaging`) |
+| `cmn/utils/search.ts` | 화면에서 걸러 낼 때 쓰는 `matchesKeyword` |
+| `cmn/components/icons.tsx` | 화면과 shadcn 이 쓰는 아이콘. lucide-react 대신 직접 그렸다 |
 | `cmn/services/apiClient.ts` | fetch 래퍼 (`api.get/post/put/delete/upload/download`), `ApiError` |
 | `cmn/utils/cn.ts` | Tailwind 클래스 병합 (shadcn 필수) |
 | `cmn/styles/index.css` | Tailwind v4 + shadcn 테마 변수 |
 
-`components.json` 의 `hooks` 별칭은 `@/cmn/hooks` 를 가리킨다.
-shadcn 이 끌어오는 공통 Hook 이 생기면 그때 횡단 요소로 그 폴더에 받는다.
+`components.json` 의 `hooks` 별칭은 `@/cmn/hooks` 를 가리킨다. 여러 화면이 함께 쓰는 Hook 도 이 폴더에 둔다.
 
 ### 업무 패키지
 
@@ -173,6 +186,7 @@ shadcn 이 끌어오는 공통 Hook 이 생기면 그때 횡단 요소로 그 �
 
 | 경로 | 내용 |
 | --- | --- |
+| `system/components/BaseCodePage.tsx` | 부서·직위·업무권한 관리가 함께 쓰는 화면 (검색, 목록, 등록 모달) |
 | `system/menu/components/MenuManagePage.tsx` | 메뉴관리 화면 (탭 4개) |
 | `system/menu/components/MenuTab.tsx` | 메뉴 등록·수정·삭제 |
 | `system/menu/components/ProgramTab.tsx` | 프로그램(화면 URL) 관리 |
@@ -332,8 +346,17 @@ shadcn 이 끌어오는 공통 Hook 이 생기면 그때 횡단 요소로 그 �
 - 스타일은 Tailwind CSS v4 유틸리티로 작성한다. 별도 CSS 파일을 새로 만들지 않는다.
 - 버튼·입력·카드 등은 `cmn/components/ui` 의 shadcn 컴포넌트를 먼저 쓴다.
 - 색은 `cmn/styles/index.css` 의 테마 변수로만 바꾼다. 화면 바탕은 `bg-canvas`, 사이드바는 `bg-sidebar` 다.
-- 표·목록·등록란을 감싸는 상자는 `rounded-md border bg-card shadow-xs` 로 한다. `bg-card` 를 빼면 바탕색이 비친다.
-- `input`, `select`, `textarea`, `table`, `tabs` 는 이 테마에 맞게 색을 고쳤다.
+- 상자는 `rounded-xl border bg-card shadow-xs` 로 한다. `bg-card` 를 빼면 바탕색이 비친다.
+- 제목은 `PageHeader`, 검색바는 `SearchCard`, 목록은 `ListCard` 로 만든다. 화면마다 여백과 크기를 따로 정하지 않는다.
+- **모든 목록은 쪽을 나눈다.** 기본 10개이고 10·20·50·100 가운데 고른다 (`PAGE_SIZES`).
+  - 서버가 쪽을 나눠 주는 목록은 `usePageState` 의 `page`·`size` 를 그대로 보낸다. 조회 버튼을 눌러야 다시 읽는다.
+  - 한꺼번에 받는 짧은 목록은 `useClientPaging` 으로 화면에서 나누고, 검색도 `matchesKeyword` 로 바로 거른다.
+    이때 `SearchCard` 에 `onSearch` 를 주지 않으면 조회 버튼이 없다.
+- **등록과 수정은 모달로 한다.** 버튼은 목록 상자 오른쪽 위에 둔다.
+  칸 몇 개짜리는 `FormDialog` 를 쓴다. `onSubmit` 이 오류를 던지면 모달이 닫히지 않고 그 문구를 보여 준다.
+- 상태와 사용여부는 `StatusBadge`·`UseYnBadge` 로 보여 준다. 색만으로 알리지 않게 글자를 함께 넣는다.
+- 메뉴를 더하면 `menuIcons.ts` 에 아이콘을 넣는다. 없으면 문서 아이콘이 나온다.
+- `input`, `select`, `textarea`, `table`, `tabs`, `dialog` 는 이 테마에 맞게 색을 고쳤다.
   `ui:add` 로 다시 받으면 되돌아가므로 `git diff src/cmn/components/ui` 로 확인한다.
 - 새 shadcn 컴포넌트는 이렇게 받는다.
 
@@ -378,8 +401,8 @@ shadcn 이 끌어오는 공통 Hook 이 생기면 그때 횡단 요소로 그 �
 - **0 건이면 엑셀 버튼을 잠근다.** 머리글만 있는 파일을 받아 봐야 쓸모가 없다.
 - **Radix `Select` 는 빈 문자열을 값으로 쓸 수 없다.** "전체"·"지정 안 함" 같은 자리에는
   `AUTH_ALL` / `DEPT_NONE` 상수를 쓰고, 서버에 보낼 때 빈 값이나 `null` 로 바꾼다.
-- **검색조건을 한 줄에 네 칸으로 세우지 않는다.** 좁은 화면에서 라디오 글자가 세로로 쪼개진다.
-  `md:grid-cols-2 xl:grid-cols-4` 로 두고 라디오 글자에 `whitespace-nowrap` 을 준다.
+- **검색조건은 칸마다 알맞은 너비를 준다.** 화면 너비를 똑같이 나누면 날짜 칸만 휑하게 넓어진다.
+  자리가 모자라면 `SearchCard` 가 다음 줄로 넘긴다. 라디오 글자에는 `whitespace-nowrap` 을 준다.
 - 소속 인원이 있는 부서는 삭제 버튼을 잠그고 `title` 로 이유를 적어 둔다.
   **잠그는 것은 편의일 뿐이고** 실제 차단은 서버가 한다.
 - 미사용(`use_yn='N'`) 부서는 새로 고를 수 없게 하되, **이미 그 부서에 있는 사용자 줄에는 보여 준다.**
@@ -398,9 +421,7 @@ shadcn 이 끌어오는 공통 Hook 이 생기면 그때 횡단 요소로 그 �
 
 ### 행정코드 화면 규칙
 
-- 한 쪽이 50줄이라 입력 칸을 목록 옆에 두지 않고 **모달로 연다.** 옆에 두면 아래쪽 줄을 고칠 때 화면 밖에 있다.
-  목록이 긴 관리 화면은 이 방식을 따른다.
-- 공공데이터에서 받은 코드는 사용여부 말고는 잠그고, 삭제 버튼도 잠근다. 실제 차단은 서버가 한다.
+- 공공데이터에서 받은 코드는 사용여부 말고는 잠그고, 삭제 버튼을 보여 주지 않는다. 실제 차단은 서버가 한다.
 - 동기화는 오래 걸릴 수 있으니 버튼을 잠그고 받는 중임을 알린다. 끝나면 서버가 준 건수를 그대로 보여 준다.
 
 ### 배너 화면 규칙
@@ -465,6 +486,9 @@ shadcn 이 끌어오는 공통 Hook 이 생기면 그때 횡단 요소로 그 �
 - 수정·삭제 버튼은 서버가 준 `editable`·`deletable` 로만 가른다.
 - 내용은 글자 그대로 보여 준다(`whitespace-pre-wrap`). HTML 로 넣지 않는다.
 - 첨부파일은 `downloadBbsFile` 로 내려받는다. 그림이라도 `<img>` 로 띄우지 않는다. 서버가 늘 내려받기로 준다.
+- 공지유형과 팝업은 공지사항에만 있다. 팝업을 켜면 시작일과 종료일이 모두 있어야 한다.
+- 어느 공지를 팝업으로 띄울지는 서버가 정한다(`/api/notices/popups`). 화면은 '오늘 하루 보지 않기'로 닫은 것만 뺀다.
+  그 기록은 사용자 번호와 날짜로 `localStorage` 에 둔다. 다른 브라우저에서는 다시 뜬다.
 - 첨부 기준(`MAX_FILES`, `MAX_FILE_BYTES`, `FILE_EXTENSIONS`)은 서버의 `AttachFileStore`, `EgovBbsServiceImpl` 과 맞춘다.
 
 ### 공통코드 규칙

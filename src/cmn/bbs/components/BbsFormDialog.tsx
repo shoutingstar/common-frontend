@@ -12,18 +12,25 @@ import {
 } from '@/cmn/components/ui/dialog'
 import { Input } from '@/cmn/components/ui/input'
 import { Label } from '@/cmn/components/ui/label'
+import { RadioGroup, RadioGroupItem } from '@/cmn/components/ui/radio-group'
 import { Textarea } from '@/cmn/components/ui/textarea'
 import { createBbs, updateBbs } from '@/cmn/bbs/services/bbsService'
 import {
   FILE_EXTENSIONS,
   MAX_FILE_BYTES,
   MAX_FILES,
+  NOTICE_TYPE,
   type Bbs,
   type Board,
 } from '@/cmn/bbs/types/bbs'
 import { formatFileSize } from '@/cmn/bbs/utils/fileSize'
+import { useCodeNames } from '@/cmn/code/hooks/useCodeNames'
+import { CODE_ID } from '@/cmn/code/types/code'
+import { addDays, toDateKey } from '@/cmn/schedule/utils/calendar'
 
 const MAX_CONTENT = 10000
+/** 팝업을 켤 때 넣어 두는 기간 (일). 오늘부터 일주일이다. */
+const DEFAULT_POPUP_DAYS = 7
 
 interface Props {
   board: Board
@@ -38,6 +45,13 @@ function BbsFormDialog({ board, bbs, onClose, onSaved }: Props) {
   const [title, setTitle] = useState(bbs?.bbsSj ?? '')
   const [text, setText] = useState(bbs?.bbsCn ?? '')
   const [topFix, setTopFix] = useState(bbs?.topFix ?? false)
+  const [ntcTyCd, setNtcTyCd] = useState<string>(bbs?.ntcTyCd ?? NOTICE_TYPE.NORMAL)
+  const [popup, setPopup] = useState(bbs?.popup ?? false)
+  const [popupBgngDe, setPopupBgngDe] = useState(() => bbs?.popupBgngDe ?? toDateKey(new Date()))
+  const [popupEndDe, setPopupEndDe] = useState(
+    () => bbs?.popupEndDe ?? toDateKey(addDays(new Date(), DEFAULT_POPUP_DAYS - 1)),
+  )
+  const noticeTypes = useCodeNames(CODE_ID.NTC_TY)
   /** 이미 올라가 있는 파일 중 남길 것 */
   const [kept, setKept] = useState(bbs?.files ?? [])
   /** 이번에 올릴 파일 */
@@ -73,6 +87,10 @@ function BbsFormDialog({ board, bbs, onClose, onSaved }: Props) {
       bbsSj: title.trim(),
       bbsCn: text.trim(),
       topFix,
+      ntcTyCd,
+      popup,
+      popupBgngDe: popup ? popupBgngDe : null,
+      popupEndDe: popup ? popupEndDe : null,
       removeFileIds: (bbs?.files ?? []).filter((file) => !kept.includes(file)).map((file) => file.fileId),
     }
     try {
@@ -115,13 +133,64 @@ function BbsFormDialog({ board, bbs, onClose, onSaved }: Props) {
           </div>
 
           {board.adminOnly && (
-            <div className="flex items-center gap-2">
-              <Checkbox
-                id="topFix"
-                checked={topFix}
-                onCheckedChange={(checked) => { setTopFix(checked === true) }}
-              />
-              <Label htmlFor="topFix">목록 맨 위에 고정</Label>
+            <div className="grid gap-4 rounded-lg border bg-muted/50 p-4">
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+                <Label id="ntcTyCd">유형</Label>
+                <RadioGroup
+                  aria-labelledby="ntcTyCd"
+                  className="flex gap-4"
+                  value={ntcTyCd}
+                  onValueChange={setNtcTyCd}
+                >
+                  {noticeTypes.map((type) => (
+                    <div key={type.dtlCd} className="flex items-center gap-2">
+                      <RadioGroupItem value={type.dtlCd} id={`ntcTyCd-${type.dtlCd}`} />
+                      <Label htmlFor={`ntcTyCd-${type.dtlCd}`} className="font-normal">{type.dtlNm}</Label>
+                    </div>
+                  ))}
+                </RadioGroup>
+              </div>
+              <div className="flex items-center gap-2">
+                <Checkbox
+                  id="topFix"
+                  checked={topFix}
+                  onCheckedChange={(checked) => { setTopFix(checked === true) }}
+                />
+                <Label htmlFor="topFix" className="font-normal">목록 맨 위에 고정</Label>
+              </div>
+              <div className="flex items-center gap-2">
+                <Checkbox
+                  id="popup"
+                  checked={popup}
+                  onCheckedChange={(checked) => { setPopup(checked === true) }}
+                />
+                <Label htmlFor="popup" className="font-normal">메인화면에 팝업으로 띄우기</Label>
+              </div>
+              {popup && (
+                <div className="grid gap-2 pl-6">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Input
+                      type="date"
+                      aria-label="팝업 시작일"
+                      className="w-40"
+                      value={popupBgngDe}
+                      onChange={(e) => { setPopupBgngDe(e.target.value) }}
+                    />
+                    <span className="text-muted-foreground">~</span>
+                    <Input
+                      type="date"
+                      aria-label="팝업 종료일"
+                      className="w-40"
+                      min={popupBgngDe}
+                      value={popupEndDe}
+                      onChange={(e) => { setPopupEndDe(e.target.value) }}
+                    />
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    시작일부터 종료일까지 띄우고, 종료일이 지나면 저절로 내려갑니다.
+                  </p>
+                </div>
+              )}
             </div>
           )}
 
@@ -180,7 +249,10 @@ function BbsFormDialog({ board, bbs, onClose, onSaved }: Props) {
           <Button variant="outline" onClick={onClose} disabled={saving}>취소</Button>
           <Button
             onClick={() => void submit()}
-            disabled={saving || title.trim() === '' || text.trim() === ''}
+            disabled={
+              saving || title.trim() === '' || text.trim() === ''
+              || (popup && (popupBgngDe === '' || popupEndDe === ''))
+            }
           >
             {saving ? '저장 중…' : '저장'}
           </Button>

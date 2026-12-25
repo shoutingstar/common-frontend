@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Button } from '@/cmn/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/cmn/components/ui/card'
 import { fetchHealth } from '@/cmn/health/services/healthService'
 import type { Health } from '@/cmn/health/types/health'
+import { cn } from '@/cmn/utils/cn'
 
-/** 백엔드 연결 상태를 보여주는 공통 컴포넌트. */
+/** 백엔드 연결 상태를 한 줄로 보여주는 공통 컴포넌트. */
 function HealthCard() {
   const [health, setHealth] = useState<Health | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -28,26 +28,16 @@ function HealthCard() {
   }, [])
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">백엔드 연결 상태</CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-3">
-        {loading && <p className="text-sm text-muted-foreground">확인 중…</p>}
-        {!loading && health && (
-          <p className="text-sm font-medium text-emerald-600">
-            {health.status} · {health.app} · {new Date(health.time).toLocaleString()}
-          </p>
-        )}
-        {!loading && !health && (
-          <p className="text-sm font-medium text-destructive">백엔드에 연결하지 못했습니다.</p>
-        )}
-        {error && <p className="text-sm text-destructive">{error}</p>}
-        <Button variant="outline" size="sm" onClick={() => void load()}>
-          다시 확인
-        </Button>
-      </CardContent>
-    </Card>
+    <div className="flex items-center gap-2 border-t px-5 py-2.5 text-xs text-muted-foreground" title={error ?? undefined}>
+      <span
+        aria-hidden="true"
+        className={cn('size-2 rounded-full', loading ? 'bg-muted-foreground/40' : health ? 'bg-success' : 'bg-destructive')}
+      />
+      <span className="mr-auto" role="status">
+        {loading ? '서버 확인 중…' : health ? '서버 연결 정상' : '서버에 연결하지 못했습니다'}
+      </span>
+      <Button variant="ghost" size="xs" onClick={() => void load()}>다시 확인</Button>
+    </div>
   )
 }
 

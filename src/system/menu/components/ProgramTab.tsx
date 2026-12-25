@@ -1,14 +1,12 @@
 import { useState } from 'react'
+import FormDialog, { FormField } from '@/cmn/components/FormDialog'
+import ListCard, { EmptyRow } from '@/cmn/components/ListCard'
+import SearchCard, { KeywordField, SearchField } from '@/cmn/components/SearchCard'
+import { UseYnBadge } from '@/cmn/components/StatusBadge'
+import UseYnSelect, { USE_YN_ALL } from '@/cmn/components/UseYnSelect'
+import { PlusIcon } from '@/cmn/components/icons'
 import { Button } from '@/cmn/components/ui/button'
 import { Input } from '@/cmn/components/ui/input'
-import { Label } from '@/cmn/components/ui/label'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/cmn/components/ui/select'
 import {
   Table,
   TableBody,
@@ -18,15 +16,12 @@ import {
   TableRow,
 } from '@/cmn/components/ui/table'
 import { Textarea } from '@/cmn/components/ui/textarea'
+import { useClientPaging } from '@/cmn/hooks/usePaging'
 import type { Program, ProgramRequest } from '@/cmn/menu/types/menu'
+import { matchesKeyword } from '@/cmn/utils/search'
 import { createProgram, deleteProgram, updateProgram } from '@/system/menu/services/systemService'
 
-const emptyForm: ProgramRequest = {
-  programNm: '',
-  programUrl: '',
-  programDc: null,
-  useYn: 'Y',
-}
+const emptySearch = { keyword: '', useYn: USE_YN_ALL }
 
 interface Props {
   programs: Program[]
@@ -36,173 +31,163 @@ interface Props {
 
 /** 프로그램(화면 URL) 등록·수정·삭제. 메뉴가 참조하는 실제 화면 목록이다. */
 function ProgramTab({ programs, onChanged, onError }: Props) {
-  const [editingId, setEditingId] = useState<number | null>(null)
-  const [form, setForm] = useState<ProgramRequest>(emptyForm)
-  const [saving, setSaving] = useState(false)
+  const [search, setSearch] = useState(emptySearch)
+  /** 열려 있는 입력 모달. program 이 null 이면 새로 등록한다. */
+  const [editing, setEditing] = useState<{ program: Program | null } | null>(null)
 
-  const startCreate = () => {
-    setEditingId(null)
-    setForm(emptyForm)
-  }
-
-  const startEdit = (program: Program) => {
-    setEditingId(program.programId)
-    setForm({
-      programNm: program.programNm,
-      programUrl: program.programUrl,
-      programDc: program.programDc,
-      useYn: program.useYn,
-    })
-  }
-
-  const submit = async () => {
-    setSaving(true)
-    try {
-      if (editingId === null) {
-        await createProgram(form)
-      } else {
-        await updateProgram(editingId, form)
-      }
-      await onChanged()
-      startCreate()
-    } catch (error) {
-      onError(error instanceof Error ? error.message : '저장하지 못했습니다.')
-    } finally {
-      setSaving(false)
-    }
-  }
+  const found = programs.filter(
+    (program) => matchesKeyword(search.keyword, program.programNm, program.programUrl, program.programDc)
+      && (search.useYn === USE_YN_ALL || program.useYn === search.useYn),
+  )
+  const { rows, paging } = useClientPaging(found, JSON.stringify(search))
 
   const remove = async (program: Program) => {
     if (!window.confirm(`'${program.programNm}' 프로그램을 삭제할까요?`)) return
     try {
       await deleteProgram(program.programId)
       await onChanged()
-      if (editingId === program.programId) startCreate()
     } catch (error) {
       onError(error instanceof Error ? error.message : '삭제하지 못했습니다.')
     }
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-      <div className="min-w-0 overflow-x-auto rounded-md border bg-card shadow-xs">
+    <div className="space-y-5">
+      <SearchCard onReset={() => { setSearch(emptySearch) }}>
+        <SearchField label="사용여부" htmlFor="programSearchUseYn" className="sm:w-36">
+          <UseYnSelect
+            id="programSearchUseYn"
+            withAll
+            value={search.useYn}
+            onChange={(useYn) => { setSearch({ ...search, useYn }) }}
+          />
+        </SearchField>
+        <KeywordField
+          id="programKeyword"
+          placeholder="프로그램명·URL·설명"
+          value={search.keyword}
+          onChange={(keyword) => { setSearch({ ...search, keyword }) }}
+        />
+      </SearchCard>
+
+      <ListCard
+        paging={paging}
+        actions={(
+          <Button size="sm" onClick={() => { setEditing({ program: null }) }}>
+            <PlusIcon />
+            프로그램 등록
+          </Button>
+        )}
+      >
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead>프로그램명</TableHead>
               <TableHead>URL</TableHead>
-              <TableHead className="w-16">사용</TableHead>
-              <TableHead className="w-32 text-right">관리</TableHead>
+              <TableHead>설명</TableHead>
+              <TableHead className="w-28 text-center">사용여부</TableHead>
+              <TableHead className="w-36 text-right">관리</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {programs.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={4} className="text-center text-muted-foreground">
-                  등록된 프로그램이 없습니다.
-                </TableCell>
-              </TableRow>
+            {rows.length === 0 && (
+              <EmptyRow colSpan={5}>
+                {programs.length === 0 ? '등록된 프로그램이 없습니다.' : '검색 결과가 없습니다.'}
+              </EmptyRow>
             )}
-            {programs.map((program) => (
-              <TableRow
-                key={program.programId}
-                data-state={editingId === program.programId ? 'selected' : undefined}
-              >
+            {rows.map((program) => (
+              <TableRow key={program.programId}>
                 <TableCell className="font-medium">{program.programNm}</TableCell>
-                <TableCell className="font-mono text-xs text-muted-foreground">
-                  {program.programUrl}
+                <TableCell className="font-mono text-xs text-muted-foreground">{program.programUrl}</TableCell>
+                <TableCell className="max-w-96 truncate text-muted-foreground" title={program.programDc ?? undefined}>
+                  {program.programDc ?? '-'}
                 </TableCell>
-                <TableCell>{program.useYn === 'Y' ? '사용' : '미사용'}</TableCell>
-                <TableCell className="text-right">
-                  <Button variant="ghost" size="sm" onClick={() => { startEdit(program) }}>
-                    수정
-                  </Button>
-                  <Button variant="ghost" size="sm" onClick={() => void remove(program)}>
-                    삭제
-                  </Button>
+                <TableCell className="text-center"><UseYnBadge useYn={program.useYn} /></TableCell>
+                <TableCell className="space-x-1 text-right">
+                  <Button variant="outline" size="sm" onClick={() => { setEditing({ program }) }}>수정</Button>
+                  <Button variant="ghost" size="sm" onClick={() => void remove(program)}>삭제</Button>
                 </TableCell>
               </TableRow>
             ))}
           </TableBody>
         </Table>
-      </div>
+      </ListCard>
 
-      <form
-        className="flex h-fit flex-col gap-4 rounded-md border bg-card shadow-xs p-4"
-        onSubmit={(event) => {
-          event.preventDefault()
-          void submit()
-        }}
-      >
-        <p className="text-sm font-semibold">
-          {editingId === null ? '프로그램 등록' : '프로그램 수정'}
-        </p>
-
-        <div className="grid gap-2">
-          <Label htmlFor="programNm">프로그램명</Label>
-          <Input
-            id="programNm"
-            value={form.programNm}
-            onChange={(e) => { setForm({ ...form, programNm: e.target.value }) }}
-            required
-            maxLength={100}
-          />
-        </div>
-
-        <div className="grid gap-2">
-          <Label htmlFor="programUrl">URL</Label>
-          <Input
-            id="programUrl"
-            value={form.programUrl}
-            onChange={(e) => { setForm({ ...form, programUrl: e.target.value }) }}
-            placeholder="/system/menu"
-            required
-            maxLength={300}
-          />
-          <p className="text-xs text-muted-foreground">
-            화면 경로를 / 로 시작해 적는다. 라우터에 등록된 경로여야 이동한다.
-          </p>
-        </div>
-
-        <div className="grid gap-2">
-          <Label htmlFor="programUseYn">사용여부</Label>
-          <Select
-            value={form.useYn}
-            onValueChange={(v) => { setForm({ ...form, useYn: v }) }}
-          >
-            <SelectTrigger id="programUseYn">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="Y">사용</SelectItem>
-              <SelectItem value="N">미사용</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-
-        <div className="grid gap-2">
-          <Label htmlFor="programDc">설명</Label>
-          <Textarea
-            id="programDc"
-            value={form.programDc ?? ''}
-            onChange={(e) => { setForm({ ...form, programDc: e.target.value || null }) }}
-            maxLength={300}
-            rows={2}
-          />
-        </div>
-
-        <div className="flex gap-2">
-          <Button type="submit" disabled={saving} className="flex-1">
-            {editingId === null ? '등록' : '수정'}
-          </Button>
-          {editingId !== null && (
-            <Button type="button" variant="outline" onClick={startCreate}>
-              취소
-            </Button>
-          )}
-        </div>
-      </form>
+      {editing && (
+        <ProgramDialog
+          program={editing.program}
+          onClose={() => { setEditing(null) }}
+          onSaved={async () => {
+            setEditing(null)
+            await onChanged()
+          }}
+        />
+      )}
     </div>
+  )
+}
+
+interface ProgramDialogProps {
+  /** 고칠 프로그램. null 이면 새로 등록한다. */
+  program: Program | null
+  onClose: () => void
+  onSaved: () => Promise<void>
+}
+
+function ProgramDialog({ program, onClose, onSaved }: ProgramDialogProps) {
+  const [form, setForm] = useState<ProgramRequest>({
+    programNm: program?.programNm ?? '',
+    programUrl: program?.programUrl ?? '',
+    programDc: program?.programDc ?? null,
+    useYn: program?.useYn ?? 'Y',
+  })
+
+  return (
+    <FormDialog
+      title={program ? '프로그램 수정' : '프로그램 등록'}
+      invalid={form.programNm.trim() === '' || form.programUrl.trim() === ''}
+      onClose={onClose}
+      onSubmit={async () => {
+        if (program) await updateProgram(program.programId, form)
+        else await createProgram(form)
+        await onSaved()
+      }}
+    >
+      <FormField label="프로그램명" htmlFor="programNm" required>
+        <Input
+          id="programNm"
+          value={form.programNm}
+          maxLength={100}
+          onChange={(e) => { setForm({ ...form, programNm: e.target.value }) }}
+        />
+      </FormField>
+      <FormField
+        label="URL"
+        htmlFor="programUrl"
+        required
+        hint="화면 경로를 / 로 시작해 적습니다. 실제로 있는 화면이어야 메뉴에서 이동합니다."
+      >
+        <Input
+          id="programUrl"
+          value={form.programUrl}
+          maxLength={300}
+          placeholder="/system/menu"
+          onChange={(e) => { setForm({ ...form, programUrl: e.target.value }) }}
+        />
+      </FormField>
+      <FormField label="사용여부" htmlFor="programUseYn">
+        <UseYnSelect id="programUseYn" value={form.useYn} onChange={(useYn) => { setForm({ ...form, useYn }) }} />
+      </FormField>
+      <FormField label="설명" htmlFor="programDc">
+        <Textarea
+          id="programDc"
+          value={form.programDc ?? ''}
+          maxLength={300}
+          rows={2}
+          onChange={(e) => { setForm({ ...form, programDc: e.target.value || null }) }}
+        />
+      </FormField>
+    </FormDialog>
   )
 }
 

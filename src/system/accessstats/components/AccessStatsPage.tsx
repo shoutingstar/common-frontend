@@ -1,3 +1,4 @@
+import PageHeader from '@/cmn/components/PageHeader'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/cmn/components/ui/tabs'
 import AccessStatsPanel from '@/system/accessstats/components/AccessStatsPanel'
 import LoginStatsView from '@/system/accessstats/components/LoginStatsView'
@@ -12,13 +13,11 @@ import {
 /** 접속통계 화면 (관리자 전용). 기간별 접속 / 화면별 이용 두 탭으로 나뉜다. */
 function AccessStatsPage() {
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold">접속통계</h1>
-        <p className="text-sm text-muted-foreground">
-          로그인 이력과 페이지 접속이력을 세어 보여 줍니다.
-        </p>
-      </div>
+    <div className="space-y-5">
+      <PageHeader
+        title="접속통계"
+        description="로그인 이력과 페이지 접속이력을 세어 보여 줍니다."
+      />
 
       <Tabs defaultValue="login">
         <TabsList>
@@ -26,7 +25,7 @@ function AccessStatsPage() {
           <TabsTrigger value="page">화면별 이용</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="login" className="min-w-0 pt-4">
+        <TabsContent value="login" className="min-w-0 pt-3">
           <AccessStatsPanel
             name="login"
             withUnit
@@ -37,7 +36,7 @@ function AccessStatsPage() {
           />
         </TabsContent>
 
-        <TabsContent value="page" className="min-w-0 pt-4">
+        <TabsContent value="page" className="min-w-0 pt-3">
           <AccessStatsPanel
             name="page"
             fetchStats={fetchPageStats}

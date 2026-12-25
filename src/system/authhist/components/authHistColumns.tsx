@@ -1,4 +1,5 @@
 import { formatDateTime } from '@/cmn/accesshist/utils/accessHistFormat'
+import StatusBadge from '@/cmn/components/StatusBadge'
 import { Button } from '@/cmn/components/ui/button'
 import { MONO, MUTED } from '@/system/accesshist/components/accessHistColumns'
 import type { HistColumn } from '@/system/accesshist/components/AccessHistPanel'
@@ -34,14 +35,14 @@ export const useAplyColumns = (onProcess: (hist: UseAplyHist) => void): HistColu
     render: (h) => {
       if (h.aprvRsltCd !== APRV_RSLT.WAITING) {
         return (
-          <span className={h.aprvRsltCd === APRV_RSLT.REJECTED ? 'text-destructive' : undefined}>
+          <StatusBadge tone={h.aprvRsltCd === APRV_RSLT.REJECTED ? 'danger' : 'success'}>
             {h.aprvRsltNm}
-          </span>
+          </StatusBadge>
         )
       }
       return (
         <span className="inline-flex items-center gap-2">
-          {h.aprvRsltNm}
+          <StatusBadge tone="warning">{h.aprvRsltNm}</StatusBadge>
           <Button
             size="sm"
             variant="outline"

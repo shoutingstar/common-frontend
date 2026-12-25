@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import PageHeader from '@/cmn/components/PageHeader'
+import { ChevronLeftIcon, ChevronRightIcon, PlusIcon } from '@/cmn/components/icons'
 import { Alert, AlertDescription } from '@/cmn/components/ui/alert'
 import { Button } from '@/cmn/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/cmn/components/ui/card'
@@ -100,27 +102,16 @@ function SchedulePage() {
   const selectedHolidays = holidaysOn(selectedDate)
 
   return (
-    <div className="grid gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold">일정관리</h1>
-          <p className="text-sm text-muted-foreground">
-            내 일정과 전사공용일정을 달력으로 봅니다. 쉬는 날은 빨간색입니다.
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button variant="outline" onClick={() => setMonth(addMonths(month, -1))}>
-            이전 달
-          </Button>
-          <Button variant="outline" onClick={() => setMonth(startOfMonth(new Date()))}>
-            오늘
-          </Button>
-          <Button variant="outline" onClick={() => setMonth(addMonths(month, 1))}>
-            다음 달
-          </Button>
-          <Button onClick={() => openCreate(selectedDate)}>일정 등록</Button>
-        </div>
-      </div>
+    <div className="space-y-5">
+      <PageHeader
+        title="일정관리"
+        description="내 일정과 전사공용일정을 달력으로 봅니다. 쉬는 날은 빨간색입니다."
+      >
+        <Button onClick={() => openCreate(selectedDate)}>
+          <PlusIcon />
+          일정 등록
+        </Button>
+      </PageHeader>
 
       {error && (
         <Alert variant="destructive">
@@ -128,10 +119,21 @@ function SchedulePage() {
         </Alert>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
+      <div className="grid gap-5 lg:grid-cols-[1fr_320px]">
         <Card className="min-w-0">
-          <CardHeader>
-            <CardTitle>{formatMonthLabel(month)}</CardTitle>
+          <CardHeader className="flex flex-wrap items-center justify-between gap-3">
+            <CardTitle className="text-lg">{formatMonthLabel(month)}</CardTitle>
+            <div className="flex items-center gap-1">
+              <Button size="icon-sm" variant="outline" aria-label="이전 달" onClick={() => setMonth(addMonths(month, -1))}>
+                <ChevronLeftIcon />
+              </Button>
+              <Button size="sm" variant="outline" onClick={() => setMonth(startOfMonth(new Date()))}>
+                오늘
+              </Button>
+              <Button size="icon-sm" variant="outline" aria-label="다음 달" onClick={() => setMonth(addMonths(month, 1))}>
+                <ChevronRightIcon />
+              </Button>
+            </div>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-7 border-t border-l">

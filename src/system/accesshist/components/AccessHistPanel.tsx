@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import ListCard, { EmptyRow } from '@/cmn/components/ListCard'
+import SearchCard, { PeriodField, SearchField } from '@/cmn/components/SearchCard'
+import { DownloadIcon } from '@/cmn/components/icons'
 import { Alert, AlertDescription } from '@/cmn/components/ui/alert'
 import { Button } from '@/cmn/components/ui/button'
-import { Card, CardContent } from '@/cmn/components/ui/card'
-import { Input } from '@/cmn/components/ui/input'
 import { Label } from '@/cmn/components/ui/label'
 import { RadioGroup, RadioGroupItem } from '@/cmn/components/ui/radio-group'
 import {
@@ -27,14 +28,13 @@ import {
   type AccessHistSearch,
 } from '@/cmn/accesshist/types/accessHist'
 import { saveBlob } from '@/cmn/accesshist/utils/accessHistFormat'
+import { usePageState } from '@/cmn/hooks/usePaging'
 import { useCodeNames } from '@/cmn/code/hooks/useCodeNames'
 import { CODE_ID } from '@/cmn/code/types/code'
 import type { Authority } from '@/cmn/menu/types/menu'
 import type { DownloadedFile } from '@/cmn/services/apiClient'
 import { toDateKey } from '@/cmn/schedule/utils/calendar'
-
-/** 한 쪽에 보여 줄 건수. 서버 AccessHistSearchRequest.DEFAULT_SIZE 와 맞춘다. */
-const PAGE_SIZE = 50
+import { cn } from '@/cmn/utils/cn'
 
 /** 그리드 열 하나. 순번은 패널이 알아서 붙이므로 넣지 않는다. */
 export interface HistColumn<T> {
@@ -115,7 +115,7 @@ function AccessHistPanel<T>({
   // 날짜를 고치는 중간중간 목록이 흔들리지 않게 하려는 것이다. 조회는 버튼을 눌러야 돈다.
   const [form, setForm] = useState<AccessHistSearch>(defaultSearch)
   const [applied, setApplied] = useState<AccessHistSearch>(defaultSearch)
-  const [page, setPage] = useState(1)
+  const { page, size, setPage, setSize } = usePageState()
 
   const [data, setData] = useState<AccessHistPage<T> | null>(null)
   const [loading, setLoading] = useState(true)
@@ -126,13 +126,13 @@ function AccessHistPanel<T>({
     setLoading(true)
     setError('')
     try {
-      setData(await fetchList(applied, page, PAGE_SIZE))
+      setData(await fetchList(applied, page, size))
     } catch (loadError) {
       setError(loadError instanceof Error ? loadError.message : '이력을 불러오지 못했습니다.')
     } finally {
       setLoading(false)
     }
-  }, [applied, fetchList, page])
+  }, [applied, fetchList, page, size])
 
   // 부를 때마다 서버에 개인정보 접속이력이 한 줄씩 남는다. 개발 모드(StrictMode)는 effect 를
   // 두 번 돌리므로, 한 박자 미뤄 두고 정리될 때 취소해서 실제 조회는 한 번만 나가게 한다.
@@ -172,129 +172,98 @@ function AccessHistPanel<T>({
 
   const rows = data?.content ?? []
   const totalCount = data?.totalCount ?? 0
-  const totalPages = data?.totalPages ?? 1
+  const firstNo = data ? (data.page - 1) * data.size + 1 : 1
   const grouped = columns.some((column) => column.group)
   const columnCount = columns.length + 1
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {error && (
         <Alert variant="destructive">
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}
 
-      <Card>
-        <CardContent className="pt-6">
-          <form
-            /* 네 칸을 한 줄에 세우면 좁은 화면에서 라디오 글자가 세로로 쪼개진다.
-               xl 부터만 네 칸으로 펴고 그 아래에서는 두 칸으로 접는다. */
-            className="grid items-end gap-4 md:grid-cols-2 xl:grid-cols-4"
-            onSubmit={(e) => {
-              e.preventDefault()
-              search()
-            }}
+      <SearchCard searching={loading} onSearch={search} onReset={reset}>
+        <PeriodField
+          id={`${name}-period`}
+          label={`${periodLabel} 기간`}
+          fromDe={form.fromDe}
+          toDe={form.toDe}
+          onChange={(period) => { setForm({ ...form, ...period }) }}
+        />
+
+        {authorities && (
+          <SearchField label="계정권한" htmlFor={`${name}-authCd`}>
+            <Select
+              value={form.authCd === '' ? AUTH_ALL : form.authCd}
+              onValueChange={(v) => { setForm({ ...form, authCd: v === AUTH_ALL ? '' : v }) }}
+            >
+              <SelectTrigger id={`${name}-authCd`} className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={AUTH_ALL}>전체</SelectItem>
+                {authorities.map((authority) => (
+                  <SelectItem key={authority.authCd} value={authority.authCd}>
+                    {authority.authNm}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </SearchField>
+        )}
+
+        {rsltLabel && (
+          <SearchField label={rsltLabel} labelId={`${name}-rslt`} className="sm:w-auto">
+            <RadioGroup
+              aria-labelledby={`${name}-rslt`}
+              className="flex h-9 items-center gap-4"
+              value={form.rslt}
+              onValueChange={(v) => { setForm({ ...form, rslt: v }) }}
+            >
+              {rsltOptions.map((option) => (
+                <div key={option.dtlCd} className="flex items-center gap-2">
+                  <RadioGroupItem value={option.dtlCd} id={`${name}-rslt-${option.dtlCd}`} />
+                  <Label
+                    htmlFor={`${name}-rslt-${option.dtlCd}`}
+                    className="font-normal whitespace-nowrap"
+                  >
+                    {option.dtlNm}
+                  </Label>
+                </div>
+              ))}
+            </RadioGroup>
+          </SearchField>
+        )}
+      </SearchCard>
+
+      <ListCard
+        loading={loading}
+        paging={{ page, size, totalCount, setPage, setSize }}
+        actions={(
+          <Button
+            size="sm"
+            variant="outline"
+            /* 0 건을 내려받아 봐야 머리글만 있는 파일이 나온다. */
+            disabled={downloading || totalCount === 0}
+            onClick={() => { void download() }}
           >
-            <div className="grid gap-2">
-              <Label htmlFor={`${name}-fromDe`}>{periodLabel} 기간 (시작)</Label>
-              <Input
-                id={`${name}-fromDe`}
-                type="date"
-                value={form.fromDe}
-                onChange={(e) => { setForm({ ...form, fromDe: e.target.value }) }}
-              />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor={`${name}-toDe`}>{periodLabel} 기간 (종료)</Label>
-              <Input
-                id={`${name}-toDe`}
-                type="date"
-                value={form.toDe}
-                onChange={(e) => { setForm({ ...form, toDe: e.target.value }) }}
-              />
-            </div>
-
-            {authorities && (
-              <div className="grid gap-2">
-                <Label htmlFor={`${name}-authCd`}>계정권한</Label>
-                <Select
-                  value={form.authCd === '' ? AUTH_ALL : form.authCd}
-                  onValueChange={(v) => {
-                    setForm({ ...form, authCd: v === AUTH_ALL ? '' : v })
-                  }}
-                >
-                  <SelectTrigger id={`${name}-authCd`}>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value={AUTH_ALL}>전체</SelectItem>
-                    {authorities.map((authority) => (
-                      <SelectItem key={authority.authCd} value={authority.authCd}>
-                        {authority.authNm}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            )}
-
-            {rsltLabel && (
-              <div className="grid gap-2">
-                <Label id={`${name}-rslt`}>{rsltLabel}</Label>
-                <RadioGroup
-                  aria-labelledby={`${name}-rslt`}
-                  className="flex h-9 items-center gap-4"
-                  value={form.rslt}
-                  onValueChange={(v) => { setForm({ ...form, rslt: v }) }}
-                >
-                  {rsltOptions.map((option) => (
-                    <div key={option.dtlCd} className="flex items-center gap-2">
-                      <RadioGroupItem value={option.dtlCd} id={`${name}-rslt-${option.dtlCd}`} />
-                      <Label
-                        htmlFor={`${name}-rslt-${option.dtlCd}`}
-                        className="font-normal whitespace-nowrap"
-                      >
-                        {option.dtlNm}
-                      </Label>
-                    </div>
-                  ))}
-                </RadioGroup>
-              </div>
-            )}
-
-            <div className="flex gap-2 md:col-span-2 xl:col-span-4">
-              <Button type="submit" disabled={loading}>조회</Button>
-              <Button type="button" variant="outline" onClick={reset}>초기화</Button>
-              <Button
-                type="button"
-                variant="outline"
-                /* 0 건을 내려받아 봐야 머리글만 있는 파일이 나온다. */
-                disabled={downloading || totalCount === 0}
-                onClick={() => { void download() }}
-              >
-                {downloading ? '만드는 중…' : '엑셀 다운로드'}
-              </Button>
-            </div>
-          </form>
-        </CardContent>
-      </Card>
-
-      <div className="flex items-center justify-between text-sm text-muted-foreground">
-        <span>전체 {totalCount.toLocaleString()}건</span>
-        <span>{page} / {totalPages} 쪽</span>
-      </div>
-
-      <div className="overflow-x-auto rounded-md border bg-card shadow-xs">
+            <DownloadIcon />
+            {downloading ? '만드는 중…' : '엑셀 다운로드'}
+          </Button>
+        )}
+      >
         <Table>
           <TableHeader>
             {grouped && (
               <TableRow>
-                <TableHead rowSpan={2} className="border-r text-center whitespace-nowrap">순번</TableHead>
+                <TableHead rowSpan={2} className="border-r text-center">순번</TableHead>
                 {toGroups(columns).map(({ group, span }) => (
                   <TableHead
                     key={group}
                     colSpan={span}
-                    className="border-r text-center whitespace-nowrap last:border-r-0"
+                    className="h-9 border-r text-center last:border-r-0"
                   >
                     {group}
                   </TableHead>
@@ -302,15 +271,14 @@ function AccessHistPanel<T>({
               </TableRow>
             )}
             <TableRow>
-              {!grouped && <TableHead className="text-center whitespace-nowrap">순번</TableHead>}
+              {!grouped && <TableHead className="text-center">순번</TableHead>}
               {columns.map((column, i) => (
                 <TableHead
                   key={`${column.group ?? ''}-${column.header}`}
-                  className={
-                    column.group && columns[i + 1] && columns[i + 1].group !== column.group
-                      ? 'border-r whitespace-nowrap'
-                      : 'whitespace-nowrap'
-                  }
+                  className={cn(
+                    grouped && 'h-9',
+                    column.group && columns[i + 1] && columns[i + 1].group !== column.group && 'border-r',
+                  )}
                 >
                   {column.header}
                 </TableHead>
@@ -318,30 +286,18 @@ function AccessHistPanel<T>({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {loading && (
-              <TableRow>
-                <TableCell colSpan={columnCount} className="text-center text-muted-foreground">
-                  불러오는 중…
-                </TableCell>
-              </TableRow>
+            {rows.length === 0 && (
+              <EmptyRow colSpan={columnCount}>
+                {loading ? '불러오는 중…' : '조건에 맞는 이력이 없습니다.'}
+              </EmptyRow>
             )}
-            {!loading && rows.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={columnCount} className="text-center text-muted-foreground">
-                  조건에 맞는 이력이 없습니다.
-                </TableCell>
-              </TableRow>
-            )}
-            {!loading && rows.map((row, i) => (
+            {rows.map((row, i) => (
               <TableRow key={rowKey(row)}>
                 <TableCell className="text-center text-muted-foreground tabular-nums">
-                  {(page - 1) * PAGE_SIZE + i + 1}
+                  {firstNo + i}
                 </TableCell>
                 {columns.map((column) => (
-                  <TableCell
-                    key={`${column.group ?? ''}-${column.header}`}
-                    className={`whitespace-nowrap ${column.className ?? ''}`}
-                  >
+                  <TableCell key={`${column.group ?? ''}-${column.header}`} className={column.className}>
                     {column.render(row)}
                   </TableCell>
                 ))}
@@ -349,27 +305,7 @@ function AccessHistPanel<T>({
             ))}
           </TableBody>
         </Table>
-      </div>
-
-      <div className="flex items-center justify-center gap-2">
-        <Button
-          variant="outline"
-          size="sm"
-          disabled={loading || page <= 1}
-          onClick={() => { setPage(page - 1) }}
-        >
-          이전
-        </Button>
-        <span className="text-sm text-muted-foreground">{page} / {totalPages}</span>
-        <Button
-          variant="outline"
-          size="sm"
-          disabled={loading || page >= totalPages}
-          onClick={() => { setPage(page + 1) }}
-        >
-          다음
-        </Button>
-      </div>
+      </ListCard>
     </div>
   )
 }

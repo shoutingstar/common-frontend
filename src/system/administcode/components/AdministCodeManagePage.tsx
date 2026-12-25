@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
+import ListCard, { EmptyRow } from '@/cmn/components/ListCard'
+import PageHeader from '@/cmn/components/PageHeader'
+import SearchCard, { KeywordField, SearchField } from '@/cmn/components/SearchCard'
+import StatusBadge, { UseYnBadge } from '@/cmn/components/StatusBadge'
+import UseYnSelect, { USE_YN_ALL } from '@/cmn/components/UseYnSelect'
+import { PlusIcon } from '@/cmn/components/icons'
 import { Alert, AlertDescription } from '@/cmn/components/ui/alert'
 import { Button } from '@/cmn/components/ui/button'
-import { Card, CardContent } from '@/cmn/components/ui/card'
-import { Input } from '@/cmn/components/ui/input'
-import { Label } from '@/cmn/components/ui/label'
 import {
   Select,
   SelectContent,
@@ -19,6 +22,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/cmn/components/ui/table'
+import { usePageState } from '@/cmn/hooks/usePaging'
 import AdministCodeDialog from '@/system/administcode/components/AdministCodeDialog'
 import {
   deleteAdministCode,
@@ -35,9 +39,6 @@ import {
   type AdministCodeSearch,
 } from '@/system/administcode/types/administCode'
 
-/** 한 쪽에 보여 줄 건수. 서버 AdministCodeSearchRequest.DEFAULT_SIZE 와 맞춘다. */
-const PAGE_SIZE = 50
-
 const EMPTY_SEARCH: AdministCodeSearch = { zoneSeCd: '', keyword: '', useYn: '' }
 
 /**
@@ -50,7 +51,7 @@ function AdministCodeManagePage() {
   // 입력 중인 조건과 조회에 쓴 조건을 따로 둔다. 조회 버튼을 눌러야 다시 읽는다.
   const [search, setSearch] = useState<AdministCodeSearch>(EMPTY_SEARCH)
   const [applied, setApplied] = useState<AdministCodeSearch>(EMPTY_SEARCH)
-  const [page, setPage] = useState(1)
+  const { page, size, setPage, setSize } = usePageState()
 
   const [data, setData] = useState<AdministCodePage | null>(null)
   const [options, setOptions] = useState<AdministCodeOptions | null>(null)
@@ -64,13 +65,13 @@ function AdministCodeManagePage() {
   const load = useCallback(async () => {
     setLoading(true)
     try {
-      setData(await fetchAdministCodes(applied, page, PAGE_SIZE))
+      setData(await fetchAdministCodes(applied, page, size))
     } catch (loadError) {
       setError(loadError instanceof Error ? loadError.message : '행정코드를 불러오지 못했습니다.')
     } finally {
       setLoading(false)
     }
-  }, [applied, page])
+  }, [applied, page, size])
 
   useEffect(() => {
     void load()
@@ -90,7 +91,7 @@ function AdministCodeManagePage() {
   const runSearch = (next: AdministCodeSearch) => {
     clearMessages()
     setSearch(next)
-    setApplied(next)
+    setApplied({ ...next })
     setPage(1)
   }
 
@@ -131,29 +132,15 @@ function AdministCodeManagePage() {
   }
 
   const rows = data?.content ?? []
-  const totalCount = data?.totalCount ?? 0
-  const totalPages = data?.totalPages ?? 1
   const firstNo = data ? (data.page - 1) * data.size + 1 : 1
   const seEntries = Object.entries(options?.seCodes ?? {})
 
   return (
-    <div className="grid gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold">행정코드관리</h1>
-          <p className="text-sm text-muted-foreground">
-            법정동은 공공데이터에서 받아 오고, 행정동은 직접 등록합니다.
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <Button variant="outline" disabled={!options || syncing} onClick={() => { openDialog(null) }}>
-            직접 등록
-          </Button>
-          <Button onClick={() => void sync()} disabled={syncing || !options?.syncAvailable}>
-            {syncing ? '받는 중…' : '법정동 동기화'}
-          </Button>
-        </div>
-      </div>
+    <div className="space-y-5">
+      <PageHeader
+        title="행정코드관리"
+        description="법정동은 공공데이터에서 받아 오고, 행정동은 직접 등록합니다."
+      />
 
       {options && !options.syncAvailable && (
         <Alert>
@@ -175,82 +162,68 @@ function AdministCodeManagePage() {
         </Alert>
       )}
 
-      <Card>
-        <CardContent className="pt-6">
-          <form
-            className="grid items-end gap-4 md:grid-cols-3"
-            onSubmit={(e) => {
-              e.preventDefault()
-              runSearch(search)
-            }}
+      <SearchCard
+        searching={loading}
+        onSearch={() => { runSearch(search) }}
+        onReset={() => { runSearch(EMPTY_SEARCH) }}
+      >
+        <SearchField label="구분" htmlFor="searchZoneSe" className="sm:w-36">
+          <Select
+            value={search.zoneSeCd === '' ? SEARCH_ALL : search.zoneSeCd}
+            onValueChange={(v) => { setSearch({ ...search, zoneSeCd: v === SEARCH_ALL ? '' : v }) }}
           >
-            <div className="grid gap-2">
-              <Label htmlFor="searchZoneSe">구분</Label>
-              <Select
-                value={search.zoneSeCd === '' ? SEARCH_ALL : search.zoneSeCd}
-                onValueChange={(v) => { setSearch({ ...search, zoneSeCd: v === SEARCH_ALL ? '' : v }) }}
-              >
-                <SelectTrigger id="searchZoneSe" className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={SEARCH_ALL}>전체</SelectItem>
-                  {seEntries.map(([code, name]) => (
-                    <SelectItem key={code} value={code}>{name}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+            <SelectTrigger id="searchZoneSe" className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={SEARCH_ALL}>전체</SelectItem>
+              {seEntries.map(([code, name]) => (
+                <SelectItem key={code} value={code}>{name}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </SearchField>
+        <SearchField label="사용여부" htmlFor="searchUseYn" className="sm:w-36">
+          <UseYnSelect
+            id="searchUseYn"
+            withAll
+            value={search.useYn === '' ? USE_YN_ALL : search.useYn}
+            onChange={(v) => { setSearch({ ...search, useYn: v === USE_YN_ALL ? '' : v }) }}
+          />
+        </SearchField>
+        <KeywordField
+          id="keyword"
+          label="지역명 또는 코드"
+          placeholder="예: 종로구, 11110"
+          value={search.keyword}
+          onChange={(keyword) => { setSearch({ ...search, keyword }) }}
+        />
+      </SearchCard>
 
-            <div className="grid gap-2">
-              <Label htmlFor="keyword">지역명 또는 코드</Label>
-              <Input
-                id="keyword"
-                value={search.keyword}
-                maxLength={50}
-                placeholder="예: 종로구, 11110"
-                onChange={(e) => { setSearch({ ...search, keyword: e.target.value }) }}
-              />
-            </div>
-
-            <div className="grid gap-2">
-              <Label htmlFor="searchUseYn">사용여부</Label>
-              <Select
-                value={search.useYn === '' ? SEARCH_ALL : search.useYn}
-                onValueChange={(v) => { setSearch({ ...search, useYn: v === SEARCH_ALL ? '' : v }) }}
-              >
-                <SelectTrigger id="searchUseYn" className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={SEARCH_ALL}>전체</SelectItem>
-                  <SelectItem value="Y">Y (사용)</SelectItem>
-                  <SelectItem value="N">N (폐지·미사용)</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="flex gap-2 md:col-span-3">
-              <Button type="submit" disabled={loading}>조회</Button>
-              <Button type="button" variant="outline" onClick={() => { runSearch(EMPTY_SEARCH) }}>
-                초기화
-              </Button>
-            </div>
-          </form>
-        </CardContent>
-      </Card>
-
-      <div className="grid min-w-0 gap-3">
-        <div className="flex items-center justify-between text-sm text-muted-foreground">
-          <span>전체 {totalCount.toLocaleString()}건</span>
-          <span>{page} / {totalPages} 쪽</span>
-        </div>
-
-        <div className="overflow-x-auto rounded-md border bg-card shadow-xs">
-          <Table>
+      <ListCard
+        loading={loading}
+        paging={{ page, size, totalCount: data?.totalCount ?? 0, setPage, setSize }}
+        actions={(
+          <>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={syncing || !options?.syncAvailable}
+              onClick={() => void sync()}
+            >
+              {syncing ? '받는 중…' : '법정동 동기화'}
+            </Button>
+            <Button size="sm" disabled={!options || syncing} onClick={() => { openDialog(null) }}>
+              <PlusIcon />
+              행정코드 등록
+            </Button>
+          </>
+        )}
+      >
+        <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="w-16">순번</TableHead>
+                <TableHead className="w-20 text-center">순번</TableHead>
                 <TableHead>구분</TableHead>
                 <TableHead>행정코드</TableHead>
                 <TableHead>지역명</TableHead>
@@ -258,76 +231,45 @@ function AdministCodeManagePage() {
                 <TableHead>생성일</TableHead>
                 <TableHead>폐지일</TableHead>
                 <TableHead>출처</TableHead>
-                <TableHead>사용</TableHead>
+                <TableHead className="text-center">사용여부</TableHead>
                 <TableHead className="text-right">관리</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {rows.length === 0 && (
-                <TableRow>
-                  <TableCell colSpan={10} className="text-center text-muted-foreground">
-                    {loading ? '불러오는 중…' : '조건에 맞는 행정코드가 없습니다.'}
-                  </TableCell>
-                </TableRow>
+                <EmptyRow colSpan={10}>
+                  {loading ? '불러오는 중…' : '조건에 맞는 행정코드가 없습니다.'}
+                </EmptyRow>
               )}
               {rows.map((code, index) => (
                 <TableRow key={code.administCodeId}>
-                  <TableCell className="tabular-nums text-muted-foreground">{firstNo + index}</TableCell>
-                  <TableCell>{code.zoneSeNm}</TableCell>
+                  <TableCell className="text-center text-muted-foreground tabular-nums">{firstNo + index}</TableCell>
+                  <TableCell><StatusBadge tone="primary">{code.zoneSeNm}</StatusBadge></TableCell>
                   <TableCell className="font-mono text-xs">{code.zoneCd}</TableCell>
                   <TableCell className="font-medium">{code.zoneNm}</TableCell>
                   <TableCell className="font-mono text-xs">{code.upperZoneCd ?? '-'}</TableCell>
                   <TableCell className="tabular-nums">{code.creatDe ?? '-'}</TableCell>
                   <TableCell className="tabular-nums">{code.ablDe ?? '-'}</TableCell>
                   <TableCell className="text-muted-foreground">{code.srcSeNm}</TableCell>
-                  <TableCell>{code.useYn}</TableCell>
+                  <TableCell className="text-center"><UseYnBadge useYn={code.useYn} /></TableCell>
                   <TableCell className="text-right">
                     <div className="flex justify-end gap-1">
                       <Button size="sm" variant="outline" onClick={() => { openDialog(code) }}>
                         수정
                       </Button>
                       {/* 받은 줄은 지워도 다음 동기화에 다시 들어온다. 서버도 막는다. */}
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        disabled={code.srcSeCd === SRC_API}
-                        title={
-                          code.srcSeCd === SRC_API
-                            ? '공공데이터에서 받은 코드는 지울 수 없습니다. 사용여부를 N 으로 바꾸세요.'
-                            : undefined
-                        }
-                        onClick={() => void remove(code)}
-                      >
-                        삭제
-                      </Button>
+                      {code.srcSeCd !== SRC_API && (
+                        <Button size="sm" variant="ghost" onClick={() => void remove(code)}>
+                          삭제
+                        </Button>
+                      )}
                     </div>
                   </TableCell>
                 </TableRow>
               ))}
             </TableBody>
-          </Table>
-        </div>
-
-        <div className="flex items-center justify-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={loading || page <= 1}
-            onClick={() => { setPage(page - 1) }}
-          >
-            이전
-          </Button>
-          <span className="text-sm text-muted-foreground">{page} / {totalPages}</span>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={loading || page >= totalPages}
-            onClick={() => { setPage(page + 1) }}
-          >
-            다음
-          </Button>
-        </div>
-      </div>
+        </Table>
+      </ListCard>
 
       {dialog && (
         <AdministCodeDialog

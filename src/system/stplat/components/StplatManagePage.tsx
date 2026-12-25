@@ -1,4 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
+import ListCard, { EmptyRow } from '@/cmn/components/ListCard'
+import PageHeader from '@/cmn/components/PageHeader'
+import SearchCard, { KeywordField } from '@/cmn/components/SearchCard'
+import StatusBadge from '@/cmn/components/StatusBadge'
+import { PlusIcon } from '@/cmn/components/icons'
 import { Alert, AlertDescription } from '@/cmn/components/ui/alert'
 import { Button } from '@/cmn/components/ui/button'
 import {
@@ -25,6 +30,8 @@ import {
   updateStplatUse,
 } from '@/cmn/stplat/services/stplatService'
 import type { StplatContent, StplatRequest, StplatRow } from '@/cmn/stplat/types/stplat'
+import { useClientPaging } from '@/cmn/hooks/usePaging'
+import { matchesKeyword } from '@/cmn/utils/search'
 import StplatAgrePanel from '@/system/stplat/components/StplatAgrePanel'
 import StplatDialog from '@/system/stplat/components/StplatDialog'
 
@@ -37,6 +44,7 @@ function StplatManagePage() {
   const [form, setForm] = useState<
     { title: string; initial: StplatRequest; stplatId: number | null } | null
   >(null)
+  const [keyword, setKeyword] = useState('')
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
 
@@ -104,25 +112,15 @@ function StplatManagePage() {
     )
   }
 
+  const found = (rows ?? []).filter((row) => matchesKeyword(keyword, row.stplatNm, row.sttsNm))
+  const { rows: shown, paging } = useClientPaging(found, keyword)
+
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold">약관관리</h1>
-          <p className="text-sm text-muted-foreground">
-            회원가입과 로그인할 때 동의받을 약관을 관리합니다. 시행한 약관을 바꾸려면 새 버전을 등록합니다.
-          </p>
-        </div>
-        <Button
-          onClick={() => {
-            setError('')
-            setNotice('')
-            setForm({ title: '약관 등록', initial: EMPTY, stplatId: null })
-          }}
-        >
-          약관 등록
-        </Button>
-      </div>
+    <div className="space-y-5">
+      <PageHeader
+        title="약관관리"
+        description="회원가입과 로그인할 때 동의받을 약관을 관리합니다. 시행한 약관을 바꾸려면 새 버전을 등록합니다."
+      />
 
       {error && (
         <Alert variant="destructive">
@@ -141,8 +139,27 @@ function StplatManagePage() {
           <TabsTrigger value="agre">동의 이력</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="stplat" className="min-w-0 pt-4">
-          <div className="overflow-x-auto rounded-md border bg-card shadow-xs">
+        <TabsContent value="stplat" className="min-w-0 space-y-5 pt-3">
+          <SearchCard onReset={() => { setKeyword('') }}>
+            <KeywordField id="searchKeyword" placeholder="약관명·상태" value={keyword} onChange={setKeyword} />
+          </SearchCard>
+
+          <ListCard
+            paging={paging}
+            actions={(
+              <Button
+                size="sm"
+                onClick={() => {
+                  setError('')
+                  setNotice('')
+                  setForm({ title: '약관 등록', initial: EMPTY, stplatId: null })
+                }}
+              >
+                <PlusIcon />
+                약관 등록
+              </Button>
+            )}
+          >
             <Table>
               <TableHeader>
                 <TableRow>
@@ -156,14 +173,14 @@ function StplatManagePage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {!rows?.length && (
-                  <TableRow>
-                    <TableCell colSpan={7} className="text-center text-muted-foreground">
-                      {rows ? '등록된 약관이 없습니다.' : error ? '-' : '불러오는 중…'}
-                    </TableCell>
-                  </TableRow>
+                {shown.length === 0 && (
+                  <EmptyRow colSpan={7}>
+                    {rows
+                      ? rows.length === 0 ? '등록된 약관이 없습니다.' : '검색 결과가 없습니다.'
+                      : error ? '-' : '불러오는 중…'}
+                  </EmptyRow>
                 )}
-                {rows?.map((row) => (
+                {shown.map((row) => (
                   <TableRow key={row.stplatId}>
                     <TableCell>
                       <button
@@ -176,7 +193,9 @@ function StplatManagePage() {
                       </button>
                     </TableCell>
                     <TableCell>v{row.verNo}</TableCell>
-                    <TableCell>{row.esntl ? '필수' : '선택'}</TableCell>
+                    <TableCell>
+                      <StatusBadge tone={row.esntl ? 'primary' : 'neutral'}>{row.esntl ? '필수' : '선택'}</StatusBadge>
+                    </TableCell>
                     <TableCell className="tabular-nums">{row.aplcDe}</TableCell>
                     <TableCell>{row.sttsNm}</TableCell>
                     <TableCell className="text-right tabular-nums">{row.agreCnt.toLocaleString()}명</TableCell>
@@ -204,10 +223,10 @@ function StplatManagePage() {
                 ))}
               </TableBody>
             </Table>
-          </div>
+          </ListCard>
         </TabsContent>
 
-        <TabsContent value="agre" className="min-w-0 pt-4">
+        <TabsContent value="agre" className="min-w-0 pt-3">
           <StplatAgrePanel stplats={rows?.filter((row) => row.latest) ?? []} />
         </TabsContent>
       </Tabs>

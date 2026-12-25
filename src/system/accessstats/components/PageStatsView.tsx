@@ -1,3 +1,4 @@
+import ListCard from '@/cmn/components/ListCard'
 import { Card, CardContent } from '@/cmn/components/ui/card'
 import {
   Table,
@@ -7,6 +8,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/cmn/components/ui/table'
+import { useClientPaging } from '@/cmn/hooks/usePaging'
 import type { PageStatsRow } from '@/system/accessstats/types/accessStats'
 
 /** 그래프에 그릴 화면 수. 나머지는 표에서 본다. */
@@ -15,13 +17,14 @@ const CHART_ROWS = 10
 /** 화면별 이용: 많이 연 화면 그래프와 전체 표. rows 는 많이 연 차례로 온다. */
 function PageStatsView({ rows }: { rows: PageStatsRow[] }) {
   const charted = rows.filter((row) => row.accessCnt > 0).slice(0, CHART_ROWS)
+  const { rows: shown, paging } = useClientPaging(rows)
   const max = charted.at(0)?.accessCnt ?? 0
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {charted.length > 0 && (
         <Card>
-          <CardContent className="pt-6">
+          <CardContent>
             <figure className="space-y-3">
               <figcaption className="text-sm font-medium">
                 화면별 이용 횟수
@@ -59,7 +62,7 @@ function PageStatsView({ rows }: { rows: PageStatsRow[] }) {
       )}
 
       <div className="space-y-2">
-        <div className="overflow-x-auto rounded-md border bg-card shadow-xs">
+        <ListCard paging={paging}>
           <Table>
             <TableHeader>
               <TableRow>
@@ -71,9 +74,9 @@ function PageStatsView({ rows }: { rows: PageStatsRow[] }) {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {rows.map((row) => (
+              {shown.map((row) => (
                 <TableRow key={row.pageUrl} className="whitespace-nowrap tabular-nums">
-                  <TableCell>{row.pageNm}</TableCell>
+                  <TableCell className="font-medium">{row.pageNm}</TableCell>
                   <TableCell className="text-muted-foreground">{row.menuNm ?? '-'}</TableCell>
                   <TableCell className="text-right">{row.accessCnt.toLocaleString()}</TableCell>
                   <TableCell className="text-right">{row.userCnt.toLocaleString()}</TableCell>
@@ -82,7 +85,7 @@ function PageStatsView({ rows }: { rows: PageStatsRow[] }) {
               ))}
             </TableBody>
           </Table>
-        </div>
+        </ListCard>
         <p className="text-xs text-muted-foreground">
           접근 거부는 권한이 없어 막힌 횟수이고 이용 횟수에 들어가지 않습니다. 한 번도 열지 않은 화면은 나오지 않습니다.
         </p>

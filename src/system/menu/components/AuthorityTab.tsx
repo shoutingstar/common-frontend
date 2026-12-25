@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { SearchField } from '@/cmn/components/SearchCard'
 import { Button } from '@/cmn/components/ui/button'
 import { Checkbox } from '@/cmn/components/ui/checkbox'
 import { Label } from '@/cmn/components/ui/label'
@@ -66,11 +67,11 @@ function AuthorityTab({ authorities, menus, onChanged, onError }: Props) {
   }
 
   return (
-    <div className="flex max-w-2xl flex-col gap-4">
-      <div className="grid max-w-xs gap-2">
-        <Label htmlFor="authCd">권한</Label>
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-end gap-3 rounded-xl border bg-card p-4 shadow-xs">
+        <SearchField label="권한" htmlFor="authCd" className="sm:w-64">
         <Select value={authCd} onValueChange={setPicked}>
-          <SelectTrigger id="authCd">
+          <SelectTrigger id="authCd" className="w-full">
             <SelectValue placeholder="권한 선택" />
           </SelectTrigger>
           <SelectContent>
@@ -81,10 +82,22 @@ function AuthorityTab({ authorities, menus, onChanged, onError }: Props) {
             ))}
           </SelectContent>
         </Select>
+        </SearchField>
+        <div className="ml-auto flex items-center gap-3">
+          {saved && <span role="status" className="text-sm text-success">저장했습니다.</span>}
+          <Button onClick={() => void save()} disabled={saving || authCd === ''}>
+            {saving ? '저장 중…' : '저장'}
+          </Button>
+        </div>
       </div>
 
-      <div className="rounded-md border bg-card shadow-xs">
-        <p className="border-b px-4 py-2 text-sm font-semibold">이 권한이 볼 메뉴</p>
+      <section className="overflow-hidden rounded-xl border bg-card shadow-xs">
+        <div className="border-b px-4 py-3">
+          <h2 className="font-semibold">이 권한이 볼 메뉴</h2>
+          <p className="text-xs text-muted-foreground">
+            상위 메뉴를 체크하지 않고 하위 메뉴만 체크하면, 그 하위 메뉴가 사이드바 최상위로 올라옵니다.
+          </p>
+        </div>
         <ul className="p-2">
           {rows.length === 0 && (
             <li className="px-3 py-2 text-sm text-muted-foreground">등록된 메뉴가 없습니다.</li>
@@ -92,7 +105,7 @@ function AuthorityTab({ authorities, menus, onChanged, onError }: Props) {
           {rows.map(({ menu, depth }) => (
             <li
               key={menu.menuId}
-              className="flex items-center gap-2 rounded-md px-3 py-1.5 hover:bg-accent"
+              className="flex items-center gap-2 rounded-md px-3 py-2 hover:bg-accent/60"
               style={{ paddingLeft: `${String(depth * 20 + 12)}px` }}
             >
               <Checkbox
@@ -109,18 +122,7 @@ function AuthorityTab({ authorities, menus, onChanged, onError }: Props) {
             </li>
           ))}
         </ul>
-      </div>
-
-      <p className="text-xs text-muted-foreground">
-        상위 메뉴를 체크하지 않고 하위 메뉴만 체크하면, 그 하위 메뉴가 사이드바 최상위로 올라온다.
-      </p>
-
-      <div className="flex items-center gap-3">
-        <Button onClick={() => void save()} disabled={saving || authCd === ''}>
-          매핑 저장
-        </Button>
-        {saved && <span className="text-sm text-muted-foreground">저장했습니다.</span>}
-      </div>
+      </section>
     </div>
   )
 }

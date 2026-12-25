@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import PageHeader from '@/cmn/components/PageHeader'
 import { CODE_ID } from '@/cmn/code/types/code'
 import { Alert, AlertDescription } from '@/cmn/components/ui/alert'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/cmn/components/ui/tabs'
@@ -39,13 +40,11 @@ function AuthHistPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold">접근권한이력조회</h1>
-        <p className="text-sm text-muted-foreground">
-          이용 신청을 처리하고, 신청과 권한 변경 기록을 조회합니다. 이름·부서명·담당 업무는 그 당시의 값입니다.
-        </p>
-      </div>
+    <div className="space-y-5">
+      <PageHeader
+        title="접근권한이력조회"
+        description="이용 신청을 처리하고, 신청과 권한 변경 기록을 조회합니다. 이름·부서명·담당 업무는 그 당시의 값입니다."
+      />
 
       {notice && (
         <Alert>
@@ -59,7 +58,7 @@ function AuthHistPage() {
           <TabsTrigger value="chg">권한변경이력</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="aply" className="min-w-0 pt-4">
+        <TabsContent value="aply" className="min-w-0 pt-3">
           <AccessHistPanel
             name="use-aply"
             periodLabel="신청"
@@ -74,7 +73,7 @@ function AuthHistPage() {
           />
         </TabsContent>
 
-        <TabsContent value="chg" className="min-w-0 pt-4">
+        <TabsContent value="chg" className="min-w-0 pt-3">
           <AccessHistPanel
             name="auth-chg"
             periodLabel="변경"

@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
+import ListCard, { EmptyRow } from '@/cmn/components/ListCard'
+import PageHeader from '@/cmn/components/PageHeader'
+import SearchCard, { KeywordField, SearchField } from '@/cmn/components/SearchCard'
+import StatusBadge, { type BadgeTone } from '@/cmn/components/StatusBadge'
 import { Alert, AlertDescription } from '@/cmn/components/ui/alert'
 import { Button } from '@/cmn/components/ui/button'
-import { Card, CardContent } from '@/cmn/components/ui/card'
-import { Input } from '@/cmn/components/ui/input'
-import { Label } from '@/cmn/components/ui/label'
 import {
   Select,
   SelectContent,
@@ -19,6 +20,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/cmn/components/ui/table'
+import { usePageState } from '@/cmn/hooks/usePaging'
 import { fetchDepts } from '@/cmn/dept/services/deptService'
 import type { Dept } from '@/cmn/dept/types/dept'
 import { fetchJbpsList } from '@/cmn/jbps/services/jbpsService'
@@ -43,8 +45,11 @@ import {
   type UserAccountSearch,
 } from '@/system/user/types/userAccount'
 
-/** 한 쪽에 보여 줄 건수. 서버 UserAccountSearchRequest.DEFAULT_SIZE 와 맞춘다. */
-const PAGE_SIZE = 50
+/** 정상은 초록, 승인을 기다리면 노랑, 로그인이 막힌 상태는 빨강. */
+const statusTone = (acntSttsCd: string): BadgeTone => {
+  if (acntSttsCd === ACNT_STTS.NORMAL) return 'success'
+  return acntSttsCd === ACNT_STTS.WAITING ? 'warning' : 'danger'
+}
 
 const EMPTY_SEARCH: UserAccountSearch = { authCd: '', acntSttsCd: '', loginId: '' }
 
@@ -59,7 +64,7 @@ function UserAccountPage() {
   // 입력 중인 조건과 조회에 쓴 조건을 따로 둔다. 조회 버튼을 눌러야 다시 읽는다.
   const [form, setForm] = useState<UserAccountSearch>(EMPTY_SEARCH)
   const [applied, setApplied] = useState<UserAccountSearch>(EMPTY_SEARCH)
-  const [page, setPage] = useState(1)
+  const { page, size, setPage, setSize } = usePageState()
 
   const [data, setData] = useState<UserAccountPageData | null>(null)
   const [authorities, setAuthorities] = useState<Authority[]>([])
@@ -78,13 +83,13 @@ function UserAccountPage() {
     setLoading(true)
     setError('')
     try {
-      setData(await fetchUserAccounts(applied, page, PAGE_SIZE))
+      setData(await fetchUserAccounts(applied, page, size))
     } catch (loadError) {
       setError(loadError instanceof Error ? loadError.message : '사용자 계정을 불러오지 못했습니다.')
     } finally {
       setLoading(false)
     }
-  }, [applied, page])
+  }, [applied, page, size])
 
   // 부를 때마다 서버에 개인정보 접속이력이 한 줄씩 남는다. 개발 모드(StrictMode)는 effect 를
   // 두 번 돌리므로, 한 박자 미뤄 두고 정리될 때 취소해서 실제 조회는 한 번만 나가게 한다.
@@ -115,24 +120,20 @@ function UserAccountPage() {
 
   const search = (next: UserAccountSearch) => {
     setForm(next)
-    setApplied(next)
+    setApplied({ ...next })
     setPage(1)
     setNotice('')
   }
 
   const rows = data?.content ?? []
-  const totalCount = data?.totalCount ?? 0
-  const totalPages = data?.totalPages ?? 1
   const firstNo = data ? (data.page - 1) * data.size + 1 : 1
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold">사용자계정관리</h1>
-        <p className="text-sm text-muted-foreground">
-          사용자의 권한·직위·부서·계정상태를 관리합니다. 비밀번호를 5번 잇달아 틀리면 자동으로 잠깁니다.
-        </p>
-      </div>
+    <div className="space-y-5">
+      <PageHeader
+        title="사용자계정관리"
+        description="사용자의 권한·직위·부서·계정상태를 관리합니다. 비밀번호를 5번 잇달아 틀리면 자동으로 잠깁니다."
+      />
 
       {(error || optionsError) && (
         <Alert variant="destructive">
@@ -145,17 +146,12 @@ function UserAccountPage() {
         </Alert>
       )}
 
-      <Card>
-        <CardContent className="pt-6">
-          <form
-            className="grid items-end gap-4 md:grid-cols-3"
-            onSubmit={(e) => {
-              e.preventDefault()
-              search(form)
-            }}
-          >
-            <div className="grid gap-2">
-              <Label htmlFor="authCd">계정권한</Label>
+      <SearchCard
+        searching={loading}
+        onSearch={() => { search(form) }}
+        onReset={() => { search(EMPTY_SEARCH) }}
+      >
+        <SearchField label="계정권한" htmlFor="authCd">
               <Select
                 value={form.authCd === '' ? SEARCH_ALL : form.authCd}
                 onValueChange={(v) => { setForm({ ...form, authCd: v === SEARCH_ALL ? '' : v }) }}
@@ -172,10 +168,8 @@ function UserAccountPage() {
                   ))}
                 </SelectContent>
               </Select>
-            </div>
-
-            <div className="grid gap-2">
-              <Label htmlFor="acntSttsCd">계정상태</Label>
+        </SearchField>
+        <SearchField label="계정상태" htmlFor="acntSttsCd">
               <Select
                 value={form.acntSttsCd === '' ? SEARCH_ALL : form.acntSttsCd}
                 onValueChange={(v) => {
@@ -193,39 +187,21 @@ function UserAccountPage() {
                     ))}
                 </SelectContent>
               </Select>
-            </div>
+        </SearchField>
+        <KeywordField
+          id="loginId"
+          label="아이디"
+          placeholder="일부만 입력해도 됩니다"
+          value={form.loginId}
+          onChange={(loginId) => { setForm({ ...form, loginId }) }}
+        />
+      </SearchCard>
 
-            <div className="grid gap-2">
-              <Label htmlFor="loginId">아이디</Label>
-              <Input
-                id="loginId"
-                value={form.loginId}
-                maxLength={50}
-                placeholder="일부만 입력해도 됩니다"
-                onChange={(e) => { setForm({ ...form, loginId: e.target.value }) }}
-              />
-            </div>
-
-            <div className="flex gap-2 md:col-span-3">
-              <Button type="submit" disabled={loading}>조회</Button>
-              <Button type="button" variant="outline" onClick={() => { search(EMPTY_SEARCH) }}>
-                초기화
-              </Button>
-            </div>
-          </form>
-        </CardContent>
-      </Card>
-
-      <div className="flex items-center justify-between text-sm text-muted-foreground">
-        <span>전체 {totalCount.toLocaleString()}명</span>
-        <span>{page} / {totalPages} 쪽</span>
-      </div>
-
-      <div className="overflow-x-auto rounded-md border bg-card shadow-xs">
+      <ListCard loading={loading} paging={{ page, size, totalCount: data?.totalCount ?? 0, setPage, setSize }}>
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="w-16">순번</TableHead>
+              <TableHead className="w-20 text-center">순번</TableHead>
               <TableHead>계정권한</TableHead>
               <TableHead>아이디</TableHead>
               <TableHead>이름</TableHead>
@@ -237,36 +213,23 @@ function UserAccountPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {loading && rows.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={9} className="text-center text-muted-foreground">
-                  불러오는 중…
-                </TableCell>
-              </TableRow>
-            )}
-            {!loading && rows.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={9} className="text-center text-muted-foreground">
-                  조건에 맞는 사용자가 없습니다.
-                </TableCell>
-              </TableRow>
+            {rows.length === 0 && (
+              <EmptyRow colSpan={9}>
+                {loading ? '불러오는 중…' : '조건에 맞는 사용자가 없습니다.'}
+              </EmptyRow>
             )}
             {rows.map((account, index) => (
               <TableRow key={account.userId}>
-                <TableCell className="tabular-nums text-muted-foreground">
+                <TableCell className="text-center text-muted-foreground tabular-nums">
                   {firstNo + index}
                 </TableCell>
                 <TableCell>{account.authNm ?? account.authCd ?? '-'}</TableCell>
-                <TableCell className="font-mono text-sm">{account.loginId}</TableCell>
-                <TableCell>{account.userNm}</TableCell>
+                <TableCell className="font-mono text-xs">{account.loginId}</TableCell>
+                <TableCell className="font-medium">{account.userNm}</TableCell>
                 <TableCell>{account.jbpsNm ?? '-'}</TableCell>
                 <TableCell>{account.deptNm ?? '-'}</TableCell>
-                <TableCell
-                  className={
-                    account.acntSttsCd === ACNT_STTS.NORMAL ? undefined : 'text-destructive'
-                  }
-                >
-                  {account.acntSttsNm}
+                <TableCell>
+                  <StatusBadge tone={statusTone(account.acntSttsCd)}>{account.acntSttsNm}</StatusBadge>
                 </TableCell>
                 <TableCell className="tabular-nums text-muted-foreground">
                   {account.sttsChgDt ? toDateKey(new Date(account.sttsChgDt)) : '-'}
@@ -294,27 +257,7 @@ function UserAccountPage() {
             ))}
           </TableBody>
         </Table>
-      </div>
-
-      <div className="flex items-center justify-center gap-2">
-        <Button
-          variant="outline"
-          size="sm"
-          disabled={loading || page <= 1}
-          onClick={() => { setPage(page - 1) }}
-        >
-          이전
-        </Button>
-        <span className="text-sm text-muted-foreground">{page} / {totalPages}</span>
-        <Button
-          variant="outline"
-          size="sm"
-          disabled={loading || page >= totalPages}
-          onClick={() => { setPage(page + 1) }}
-        >
-          다음
-        </Button>
-      </div>
+      </ListCard>
 
       {editing && (
         <UserAccountDialog

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
+import PageHeader from '@/cmn/components/PageHeader'
 import { Alert, AlertDescription } from '@/cmn/components/ui/alert'
 import { Button } from '@/cmn/components/ui/button'
 import {
@@ -215,13 +216,11 @@ function MyPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-2xl space-y-6">
-      <div>
-        <h1 className="text-xl font-semibold">마이페이지</h1>
-        <p className="text-sm text-muted-foreground">
-          프로필 사진과 내 정보를 고치고, 비밀번호를 바꿀 수 있습니다.
-        </p>
-      </div>
+    <div className="mx-auto w-full max-w-2xl space-y-5">
+      <PageHeader
+        title="마이페이지"
+        description="프로필 사진과 내 정보를 고치고, 비밀번호를 바꿀 수 있습니다."
+      />
 
       <Tabs defaultValue="profile">
         <TabsList>
