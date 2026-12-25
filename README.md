@@ -5,6 +5,8 @@ React 19 + TypeScript + Vite 프론트엔드.
 (전자정부 표준프레임워크 5.0.0 / Spring Boot 3.5.6 / MyBatis / PostgreSQL 17)
 
 지금까지 무엇을 언제 왜 만들었는지는 [docs/개발내역.md](docs/개발내역.md) 에 있다.
+메뉴마다 SQL·백엔드·화면 코드를 복사해 붙일 수 있게 정리한 것은 백엔드 저장소의
+[메뉴별 개발 가이드](https://github.com/shoutingstar/common-backend/blob/main/docs/메뉴별_개발가이드/README.md)다.
 
 ```
 common-frontend
