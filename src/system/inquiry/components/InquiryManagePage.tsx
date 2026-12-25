@@ -107,7 +107,7 @@ function InquiryManagePage() {
         onSearch={() => { runSearch(search) }}
         onReset={() => { runSearch(EMPTY_SEARCH) }}
       >
-        <SearchField label="상태" htmlFor="searchStatus" className="sm:w-36">
+        <SearchField label="상태" htmlFor="searchStatus">
               <Select
                 value={search.prcsSttsCd === '' ? SEARCH_ALL : search.prcsSttsCd}
                 onValueChange={(v) => { setSearch({ ...search, prcsSttsCd: v === SEARCH_ALL ? '' : v }) }}

@@ -174,7 +174,7 @@ function CodeManagePage() {
       )}
 
       <SearchCard onReset={() => { setSearch(emptySearch) }}>
-        <SearchField label="사용여부" htmlFor="searchUseYn" className="sm:w-36">
+        <SearchField label="사용여부" htmlFor="searchUseYn">
           <UseYnSelect
             id="searchUseYn"
             withAll

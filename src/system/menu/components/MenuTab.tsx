@@ -68,7 +68,7 @@ function MenuTab({ menus, programs, onChanged, onError }: Props) {
   return (
     <div className="space-y-5">
       <SearchCard onReset={() => { setSearch(emptySearch) }}>
-        <SearchField label="사용여부" htmlFor="menuSearchUseYn" className="sm:w-36">
+        <SearchField label="사용여부" htmlFor="menuSearchUseYn">
           <UseYnSelect
             id="menuSearchUseYn"
             withAll

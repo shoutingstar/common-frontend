@@ -54,7 +54,7 @@ function ProgramTab({ programs, onChanged, onError }: Props) {
   return (
     <div className="space-y-5">
       <SearchCard onReset={() => { setSearch(emptySearch) }}>
-        <SearchField label="사용여부" htmlFor="programSearchUseYn" className="sm:w-36">
+        <SearchField label="사용여부" htmlFor="programSearchUseYn">
           <UseYnSelect
             id="programSearchUseYn"
             withAll

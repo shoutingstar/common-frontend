@@ -167,7 +167,7 @@ function AdministCodeManagePage() {
         onSearch={() => { runSearch(search) }}
         onReset={() => { runSearch(EMPTY_SEARCH) }}
       >
-        <SearchField label="구분" htmlFor="searchZoneSe" className="sm:w-36">
+        <SearchField label="구분" htmlFor="searchZoneSe">
           <Select
             value={search.zoneSeCd === '' ? SEARCH_ALL : search.zoneSeCd}
             onValueChange={(v) => { setSearch({ ...search, zoneSeCd: v === SEARCH_ALL ? '' : v }) }}
@@ -183,7 +183,7 @@ function AdministCodeManagePage() {
             </SelectContent>
           </Select>
         </SearchField>
-        <SearchField label="사용여부" htmlFor="searchUseYn" className="sm:w-36">
+        <SearchField label="사용여부" htmlFor="searchUseYn">
           <UseYnSelect
             id="searchUseYn"
             withAll

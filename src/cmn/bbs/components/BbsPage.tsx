@@ -152,7 +152,7 @@ function BbsPage({ board }: { board: Board }) {
         onReset={() => { search(emptySearch) }}
       >
         {board.adminOnly && (
-          <SearchField label="유형" htmlFor="searchType" className="sm:w-36">
+          <SearchField label="유형" htmlFor="searchType">
             <Select
               value={form.ntcTyCd || TYPE_ALL}
               onValueChange={(v) => { setForm({ ...form, ntcTyCd: v === TYPE_ALL ? '' : v }) }}

@@ -198,7 +198,7 @@ function HolidayManagePage() {
             </SelectContent>
           </Select>
         </SearchField>
-        <SearchField label="사용여부" htmlFor="searchUseYn" className="sm:w-32">
+        <SearchField label="사용여부" htmlFor="searchUseYn">
           <UseYnSelect
             id="searchUseYn"
             withAll
